@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>plaid — Join the conversation</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- AUTH VIEW -->
+  <main id="auth-view" class="card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="brand-name">plaid</span>
+      <span class="brand-tag">beta</span>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button type="button" id="tab-login" class="mode-tab active">Log In</button>
+      <button type="button" id="tab-signup" class="mode-tab">Sign Up</button>
+    </div>
+
+    <h1 id="form-title">Welcome back</h1>
+    <p id="form-subtitle" class="subtitle">Log in to see what's happening on plaid.</p>
+
+    <form id="auth-form">
+      <div id="username-group" class="form-group hidden">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="prefix-symbol">@</span>
+          <input
+            type="text"
+            id="username"
+            class="has-prefix"
+            placeholder="your_handle"
+            maxlength="20"
+            autocomplete="username"
+          />
+        </div>
+        <div id="username-hint" class="field-hint">
+          3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="Min. 6 characters" minlength="6" required />
+          <button type="button" id="toggle-pw" class="toggle-pw">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Log in</button>
+    </form>
+
+    <div id="message" role="alert"></div>
+  </main>
+
+  <!-- SIGNED-IN PROFILE VIEW -->
+  <main id="dashboard-view" class="card hidden">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="brand-name">plaid</span>
+      <span class="brand-tag">profile</span>
+    </div>
+
+    <div class="profile-banner">
+      <div class="avatar-box">
+        <div id="user-avatar-initial" class="avatar">P</div>
+        <img id="user-avatar-img" class="avatar hidden" alt="Profile picture" />
+        <button type="button" id="open-avatar-btn" class="avatar-edit-btn">Edit</button>
+      </div>
+
+      <div class="profile-meta">
+        <div class="handle-row">
+          <div id="user-handle" class="profile-handle">@user</div>
+          <span id="user-num-badge" class="user-num-badge">#—</span>
+        </div>
+        <div id="user-email" class="profile-email"></div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          Signed in
+        </div>
+      </div>
+    </div>
+
+    <div id="avatar-editor" class="avatar-editor hidden">
+      <div class="avatar-editor-title">Profile picture</div>
+      <div class="avatar-editor-sub">PNG, JPG, WEBP, or GIF · Max 2 MB</div>
+      <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+      <div class="avatar-actions">
+        <button type="button" id="choose-avatar-btn" class="btn-small accent">Choose photo</button>
+        <button type="button" id="remove-avatar-btn" class="btn-small">Remove</button>
+        <button type="button" id="close-avatar-btn" class="btn-small">Done</button>
+      </div>
+    </div>
+
+    <div class="feed-placeholder">
+      <p><strong>Your plaid profile</strong> is live. Customize your avatar anytime and get ready for posts.</p>
+      <div id="user-id" class="id-chip">User ID: loading...</div>
+    </div>
+
+    <button id="logout-btn" class="btn-outline">Log out</button>
+    <div id="profile-message" role="alert"></div>
+  </main>
+
+  <script>
+    // ==========================================
+    // SUPABASE CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = 'https://pecnerkagqzmocylbkwf.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlY25lcmthZ3F6bW9jeWxia3dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAwNDQsImV4cCI6MjExMTc2NjA0NH0.P_XHEjWbMs-qxUPI6LMZW8n3lvBhMb7qusOxrrdUWuo';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // DOM Elements
+    const authView = document.getElementById('auth-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const authForm = document.getElementById('auth-form');
+    const usernameGroup = document.getElementById('username-group');
+    const usernameInput = document.getElementById('username');
+    const usernameHint = document.getElementById('username-hint');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const togglePwBtn = document.getElementById('toggle-pw');
+    const submitBtn = document.getElementById('submit-btn');
+    const formTitle = document.getElementById('form-title');
+    const formSubtitle = document.getElementById('form-subtitle');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const messageEl = document.getElementById('message');
+    const profileMessageEl = document.getElementById('profile-message');
+
+    const userAvatarInitialEl = document.getElementById('user-avatar-initial');
+    const userAvatarImgEl = document.getElementById('user-avatar-img');
+    const openAvatarBtn = document.getElementById('open-avatar-btn');
+    const avatarEditorEl = document.getElementById('avatar-editor');
+    const avatarFileInput = document.getElementById('avatar-file-input');
+    const chooseAvatarBtn = document.getElementById('choose-avatar-btn');
+    const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+    const closeAvatarBtn = document.getElementById('close-avatar-btn');
+
+    const userHandleEl = document.getElementById('user-handle');
+    const userNumBadgeEl = document.getElementById('user-num-badge');
+    const userEmailEl = document.getElementById('user-email');
+    const userIdEl = document.getElementById('user-id');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    let isLoginMode = true;
+    let currentUser = null;
+
+    function renderAvatar(avatarUrl, handle) {
+      const initial = (handle || 'P').charAt(0).toUpperCase();
+      userAvatarInitialEl.textContent = initial;
+
+      if (avatarUrl) {
+        userAvatarImgEl.src = avatarUrl;
+        userAvatarImgEl.classList.remove('hidden');
+        userAvatarInitialEl.classList.add('hidden');
+      } else {
+        userAvatarImgEl.removeAttribute('src');
+        userAvatarImgEl.classList.add('hidden');
+        userAvatarInitialEl.classList.remove('hidden');
+      }
+    }
+
+    function validateUsername(raw) {
+      const value = raw.toLowerCase();
+
+      if (value.length < 3 || value.length > 20) {
+        return { valid: false, value, error: 'Username must be 3 to 20 characters long.' };
+      }
+      if (/^[-_]/.test(value)) {
+        return { valid: false, value, error: 'Username cannot start with - or _.' };
+      }
+      if (!/^[a-z0-9][a-z0-9._]{2,19}$/.test(value)) {
+        return {
+          valid: false,
+          value,
+          error: 'Only a–z, 0–9, . and _ are allowed (must start with a letter or number).'
+        };
+      }
+      return { valid: true, value, error: '' };
+    }
+
+    usernameInput.addEventListener('input', () => {
+      const cleaned = usernameInput.value.toLowerCase();
+      if (usernameInput.value !== cleaned) {
+        usernameInput.value = cleaned;
+      }
+      if (!cleaned) {
+        usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
+        usernameHint.classList.remove('invalid');
+        return;
+      }
+      const check = validateUsername(cleaned);
+      if (!check.valid) {
+        usernameHint.textContent = check.error;
+        usernameHint.classList.add('invalid');
+      } else {
+        usernameHint.textContent = 'Looks good!';
+        usernameHint.classList.remove('invalid');
+      }
+    });
+
+    function setMode(login) {
+      isLoginMode = login;
+      clearMessage(messageEl);
+
+      if (isLoginMode) {
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        usernameGroup.classList.add('hidden');
+        usernameInput.required = false;
+        formTitle.textContent = 'Welcome back';
+        formSubtitle.textContent = "Log in to see what's happening on plaid.";
+        submitBtn.textContent = 'Log in';
+      } else {
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        usernameGroup.classList.remove('hidden');
+        usernameInput.required = true;
+        formTitle.textContent = 'Join plaid';
+        formSubtitle.textContent = 'Pick a username and create your account.';
+        submitBtn.textContent = 'Create account';
+      }
+    }
+
+    tabLogin.addEventListener('click', () => setMode(true));
+    tabSignup.addEventListener('click', () => setMode(false));
+
+    togglePwBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePwBtn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessage(messageEl);
+      submitBtn.disabled = true;
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = 'Just a sec...';
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (isLoginMode) {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) {
+          showMessage(messageEl, error.message, 'error');
+        }
+      } else {
+        const check = validateUsername(usernameInput.value.trim());
+        if (!check.valid) {
+          showMessage(messageEl, check.error, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          return;
+        }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              username: check.value,
+            },
+          },
+        });
+
+        if (error) {
+          showMessage(messageEl, error.message, 'error');
+        } else if (data.user && !data.session) {
+          showMessage(messageEl, 'Check your email to verify your plaid account!', 'success');
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    });
+
+    // Avatar Editor Controls
+    openAvatarBtn.addEventListener('click', () => {
+      clearMessage(profileMessageEl);
+      avatarEditorEl.classList.toggle('hidden');
+    });
+
+    closeAvatarBtn.addEventListener('click', () => {
+      clearMessage(profileMessageEl);
+      avatarEditorEl.classList.add('hidden');
+    });
+
+    chooseAvatarBtn.addEventListener('click', () => {
+      avatarFileInput.click();
+    });
+
+    avatarFileInput.addEventListener('change', async () => {
+      const file = avatarFileInput.files?.[0];
+      if (!file || !currentUser) return;
+
+      clearMessage(profileMessageEl);
+
+      const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(file.type)) {
+        showMessage(profileMessageEl, 'Please choose a PNG, JPG, WEBP, or GIF image.', 'error');
+        avatarFileInput.value = '';
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        showMessage(profileMessageEl, 'Image must be 2 MB or smaller.', 'error');
+        avatarFileInput.value = '';
+        return;
+      }
+
+      chooseAvatarBtn.disabled = true;
+      removeAvatarBtn.disabled = true;
+      chooseAvatarBtn.textContent = 'Uploading...';
+
+      const extMap = {
+        'image/png': 'png',
+        'image/jpeg': 'jpg',
+        'image/webp': 'webp',
+        'image/gif': 'gif'
+      };
+      const ext = extMap[file.type] || 'png';
+      const filePath = `${currentUser.id}/avatar.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true, contentType: file.type });
+
+      if (uploadError) {
+        showMessage(profileMessageEl, uploadError.message, 'error');
+        chooseAvatarBtn.disabled = false;
+        removeAvatarBtn.disabled = false;
+        chooseAvatarBtn.textContent = 'Choose photo';
+        avatarFileInput.value = '';
+        return;
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const cacheBustedUrl = `${publicUrlData.publicUrl}?t=${Date.now()}`;
+
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ avatar_url: cacheBustedUrl })
+        .eq('id', currentUser.id);
+
+      if (updateError) {
+        showMessage(profileMessageEl, updateError.message, 'error');
+      } else {
+        const currentHandle = userHandleEl.textContent.replace(/^@/, '');
+        renderAvatar(cacheBustedUrl, currentHandle);
+        showMessage(profileMessageEl, 'Profile picture updated!', 'success');
+      }
+
+      chooseAvatarBtn.disabled = false;
+      removeAvatarBtn.disabled = false;
+      chooseAvatarBtn.textContent = 'Choose photo';
+      avatarFileInput.value = '';
+    });
+
+    removeAvatarBtn.addEventListener('click', async () => {
+      if (!currentUser) return;
+      clearMessage(profileMessageEl);
+      removeAvatarBtn.disabled = true;
+      chooseAvatarBtn.disabled = true;
+
+      const pathsToRemove = ['png', 'jpg', 'webp', 'gif'].map(
+        (ext) => `${currentUser.id}/avatar.${ext}`
+      );
+      await supabaseClient.storage.from('avatars').remove(pathsToRemove);
+
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ avatar_url: null })
+        .eq('id', currentUser.id);
+
+      if (updateError) {
+        showMessage(profileMessageEl, updateError.message, 'error');
+      } else {
+        const currentHandle = userHandleEl.textContent.replace(/^@/, '');
+        renderAvatar(null, currentHandle);
+        showMessage(profileMessageEl, 'Profile picture removed.', 'success');
+      }
+
+      removeAvatarBtn.disabled = false;
+      chooseAvatarBtn.disabled = false;
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+    });
+
+    async function loadUserProfile(user) {
+      const email = user.email || 'member@plaid';
+      const fallbackHandle = user.user_metadata?.username || email.split('@')[0];
+
+      userEmailEl.textContent = email;
+      userHandleEl.textContent = `@${fallbackHandle}`;
+      userNumBadgeEl.textContent = '#—';
+      userIdEl.textContent = 'User ID: assigning...';
+      renderAvatar(null, fallbackHandle);
+
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const { data, error } = await supabaseClient.rpc('get_my_profile');
+        const row = Array.isArray(data) ? data[0] : data;
+
+        if (!error && row) {
+          const handle = row.username || fallbackHandle;
+          userHandleEl.textContent = `@${handle}`;
+          userNumBadgeEl.textContent = `#${row.user_number}`;
+          userIdEl.textContent = `User ID: ${row.user_number}`;
+          renderAvatar(row.avatar_url, handle);
+          return;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+
+      userIdEl.textContent = 'User ID: unavailable';
+    }
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (session && session.user) {
+        currentUser = session.user;
+        authView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        loadUserProfile(session.user);
+      } else {
+        currentUser = null;
+        authView.classList.remove('hidden');
+        dashboardView.classList.add('hidden');
+        avatarEditorEl.classList.add('hidden');
+        clearMessage(profileMessageEl);
+        authForm.reset();
+        usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
+        usernameHint.classList.remove('invalid');
+        passwordInput.type = 'password';
+        togglePwBtn.textContent = 'Show';
+      }
+    });
+
+    function showMessage(el, text, type) {
+      el.textContent = text;
+      el.className = type === 'error' ? 'msg-error' : 'msg-success';
+    }
+
+    function clearMessage(el) {
+      el.textContent = '';
+      el.className = '';
+    }
+  </script>
+</body>
+</html>
