@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>plaid — Join the conversation</title>
+  <title>plaido — Join the conversation</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
       <div class="brand-mark" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
       </div>
-      <span class="brand-name">plaid</span>
+      <span class="brand-name">plaido</span>
       <span class="brand-tag">beta</span>
     </div>
 
@@ -28,7 +28,7 @@
     </div>
 
     <h1 id="form-title">Welcome back</h1>
-    <p id="form-subtitle" class="subtitle">Log in to see what's happening on plaid.</p>
+    <p id="form-subtitle" class="subtitle">Log in to see what's happening on plaido.</p>
 
     <form id="auth-form">
       <div id="username-group" class="form-group hidden">
@@ -77,7 +77,7 @@
         <div class="brand-mark" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
-        <span class="brand-name">plaid</span>
+        <span class="brand-name">plaido</span>
         <span class="brand-tag">social</span>
       </div>
 
@@ -126,7 +126,7 @@
           </div>
 
           <div class="future-slot">
-            <p><strong>plaid hub</strong> — ready for feeds, posts, and rooms as you build.</p>
+            <p><strong>plaido hub</strong> — ready for feeds, posts, and rooms as you build.</p>
             <div id="user-id" class="id-chip">User ID: loading...</div>
           </div>
         </section>
@@ -155,7 +155,7 @@
           </form>
 
           <div id="search-results" class="user-list">
-            <div class="empty-state">Type a @username and hit Search to find people on plaid.</div>
+            <div class="empty-state">Type a @username and hit Search to find people on plaido.</div>
           </div>
 
           <div id="social-message" role="alert"></div>
@@ -322,14 +322,14 @@
         usernameGroup.classList.add('hidden');
         usernameInput.required = false;
         formTitle.textContent = 'Welcome back';
-        formSubtitle.textContent = "Log in to see what's happening on plaid.";
+        formSubtitle.textContent = "Log in to see what's happening on plaido.";
         submitBtn.textContent = 'Log in';
       } else {
         tabSignup.classList.add('active');
         tabLogin.classList.remove('active');
         usernameGroup.classList.remove('hidden');
         usernameInput.required = true;
-        formTitle.textContent = 'Join plaid';
+        formTitle.textContent = 'Join plaidoo';
         formSubtitle.textContent = 'Pick a username and create your account.';
         submitBtn.textContent = 'Create account';
       }
@@ -385,7 +385,7 @@
         if (error) {
           showMessage(messageEl, error.message, 'error');
         } else if (data.user && !data.session) {
-          showMessage(messageEl, 'Check your email to verify your plaid account!', 'success');
+          showMessage(messageEl, 'Check your email to verify your plaido account!', 'success');
         }
       }
 
@@ -526,14 +526,14 @@
       const cleaned = query.toLowerCase().replace(/^@+/, '');
       if (!cleaned) {
         searchCountEl.textContent = '0 results';
-        searchResultsEl.innerHTML = '<div class="empty-state">Type a @username and hit Search to find people on plaid.</div>';
+        searchResultsEl.innerHTML = '<div class="empty-state">Type a @username and hit Search to find people on plaido.</div>';
         return;
       }
 
       searchBtn.disabled = true;
       searchBtn.textContent = '...';
 
-      const { data, error } = await supabaseClient.rpc('search_plaid_users', {
+      const { data, error } = await supabaseClient.rpc('search_plaido_users', {
         search_query: cleaned
       });
 
@@ -725,7 +725,7 @@
     });
 
     async function loadUserProfile(user) {
-      const email = user.email || 'member@plaid';
+      const email = user.email || 'member@plaido';
       const fallbackHandle = user.user_metadata?.username || email.split('@')[0];
 
       userEmailEl.textContent = email;
@@ -770,7 +770,7 @@
         clearMessage(socialMessageEl);
         searchInput.value = '';
         searchCountEl.textContent = '0 results';
-        searchResultsEl.innerHTML = '<div class="empty-state">Type a @username and hit Search to find people on plaid.</div>';
+        searchResultsEl.innerHTML = '<div class="empty-state">Type a @username and hit Search to find people on plaido.</div>';
         authForm.reset();
         usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
         usernameHint.classList.remove('invalid');
