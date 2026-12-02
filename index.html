@@ -555,10 +555,6 @@
 
     let isLoginMode = true;
 
-    // Username validation helper:
-    // - 3 to 20 characters
-    // - only 0-9, a-z, . and _
-    // - cannot start with - or _ (and must start with letter or number)
     function validateUsername(raw) {
       const value = raw.toLowerCase();
 
@@ -660,7 +656,6 @@
           return;
         }
 
-        // Check if username is already taken
         const { data: existing, error: lookupError } = await supabaseClient
           .from('profiles')
           .select('username')
@@ -711,24 +706,32 @@
       const fallbackHandle = user.user_metadata?.username || email.split('@')[0];
 
       userEmailEl.textContent = email;
+      userAvatarEl.textContent = fallbackHandle.charAt(0).toUpperCase();
+      userHandleEl.textContent = `@${fallbackHandle}`;
+      userNumBadgeEl.textContent = '#—';
+      userIdEl.textContent = 'User ID: assigning...';
 
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('user_number, username')
-        .eq('id', user.id)
-        .single();
+      // Retry briefly in case the sign-up trigger is still finishing right after registration
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('user_number, username')
+          .eq('id', user.id)
+          .maybeSingle();
 
-      const handle = (!error && data?.username) ? data.username : fallbackHandle;
-      userAvatarEl.textContent = handle.charAt(0).toUpperCase();
-      userHandleEl.textContent = `@${handle}`;
+        if (!error && data) {
+          const handle = data.username || fallbackHandle;
+          userAvatarEl.textContent = handle.charAt(0).toUpperCase();
+          userHandleEl.textContent = `@${handle}`;
+          userNumBadgeEl.textContent = `#${data.user_number}`;
+          userIdEl.textContent = `User ID: ${data.user_number}`;
+          return;
+        }
 
-      if (!error && data) {
-        userNumBadgeEl.textContent = `#${data.user_number}`;
-        userIdEl.textContent = `User ID: ${data.user_number}`;
-      } else {
-        userNumBadgeEl.textContent = '#—';
-        userIdEl.textContent = 'User ID: assigning...';
+        await new Promise((resolve) => setTimeout(resolve, 400));
       }
+
+      userIdEl.textContent = 'User ID: unavailable';
     }
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
