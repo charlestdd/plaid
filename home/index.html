@@ -70,120 +70,137 @@
     <div id="message" role="alert"></div>
   </main>
 
-  <!-- OVERHAULED SIGNED-IN SOCIAL SHELL -->
+  <!-- SIGNED-IN APP SHELL -->
   <div id="dashboard-view" class="app-shell hidden">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
-        </div>
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         <span class="brand-name">plaido</span>
         <span class="brand-tag">social</span>
       </div>
-
       <div class="topbar-right">
-        <div class="status-badge" style="margin-top: 0;">
-          <span class="status-dot"></span>
-          Online
-        </div>
+        <div class="status-badge" style="margin-top:0;"><span class="status-dot"></span>Online</div>
         <button id="logout-btn" class="btn-outline">Log out</button>
       </div>
     </header>
 
-    <div class="app-grid">
-      <!-- LEFT COLUMN: Profile + Avatar + Expansion Slot -->
-      <div>
-        <section class="panel">
-          <div class="profile-banner">
-            <div class="avatar-box">
-              <div id="user-avatar-initial" class="avatar">P</div>
-              <img id="user-avatar-img" class="avatar hidden" alt="Profile picture" />
-              <button type="button" id="open-avatar-btn" class="avatar-edit-btn">Edit</button>
-            </div>
+    <div class="workspace">
+      <aside class="app-sidebar" aria-label="Main navigation">
+        <div class="sidebar-label">MENU</div>
+        <button type="button" class="sidebar-link" data-page="feed"><span class="sidebar-icon">⌂</span>Feed</button>
+        <button type="button" class="sidebar-link" data-page="messages"><span class="sidebar-icon">✉</span>Messages</button>
+        <button type="button" class="sidebar-link active" data-page="profile"><span class="sidebar-icon">◉</span>Profile</button>
+        <div class="sidebar-divider"></div>
+        <button type="button" class="sidebar-link" data-page="friends"><span class="sidebar-icon">♧</span>Friends</button>
+        <div class="sidebar-account">
+          <div id="sidebar-avatar-initial" class="sidebar-avatar">P</div>
+          <img id="sidebar-avatar-img" class="sidebar-avatar hidden" alt="" />
+          <div class="sidebar-account-copy">
+            <strong id="sidebar-handle">@user</strong>
+            <span>Signed in</span>
+          </div>
+        </div>
+      </aside>
 
-            <div class="profile-meta">
-              <div class="handle-row">
-                <div id="user-handle" class="profile-handle">@user</div>
-                <span id="user-num-badge" class="user-num-badge">#—</span>
+      <main class="page-content">
+        <section id="page-feed" class="page-view hidden">
+          <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Feed</h1><p class="page-subtitle">Updates from your plaido circle.</p></div></div>
+          <section class="panel page-placeholder"><div class="placeholder-mark">⌂</div><h2>Your feed is quiet for now</h2><p>When posts and updates are available, they’ll appear here.</p></section>
+        </section>
+
+        <section id="page-messages" class="page-view hidden">
+          <div class="page-heading"><div><p class="eyebrow">YOUR CONVERSATIONS</p><h1>Messages</h1><p class="page-subtitle">Private conversations with your friends.</p></div></div>
+          <section class="panel page-placeholder"><div class="placeholder-mark">✉</div><h2>Messages are coming soon</h2><p>Your conversations will live here.</p></section>
+        </section>
+
+        <section id="page-profile" class="page-view">
+          <div class="page-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h1>Profile</h1><p class="page-subtitle">Your plaido identity and account details.</p></div></div>
+          <section class="panel profile-page-panel">
+            <div class="profile-banner">
+              <div class="avatar-box">
+                <div id="user-avatar-initial" class="avatar">P</div>
+                <img id="user-avatar-img" class="avatar hidden" alt="Profile picture" />
+                <button type="button" id="open-avatar-btn" class="avatar-edit-btn">Edit</button>
               </div>
-              <div id="user-email" class="profile-email"></div>
-              <div class="status-badge">
-                <span class="status-dot"></span>
-                Signed in
+              <div class="profile-meta">
+                <div class="handle-row"><div id="user-handle" class="profile-handle">@user</div><span id="user-num-badge" class="user-num-badge">#—</span></div>
+                <div id="user-email" class="profile-email"></div>
+                <div class="status-badge"><span class="status-dot"></span>Signed in</div>
               </div>
             </div>
-          </div>
-
-          <div id="avatar-editor" class="avatar-editor hidden">
-            <div class="avatar-editor-title">Profile picture</div>
-            <div class="avatar-editor-sub">PNG, JPG, WEBP, or GIF · Max 2 MB</div>
-            <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
-            <div class="avatar-actions">
-              <button type="button" id="choose-avatar-btn" class="btn-small accent">Choose photo</button>
-              <button type="button" id="remove-avatar-btn" class="btn-small">Remove</button>
-              <button type="button" id="close-avatar-btn" class="btn-small">Done</button>
+            <div id="avatar-editor" class="avatar-editor hidden">
+              <div class="avatar-editor-title">Profile picture</div>
+              <div class="avatar-editor-sub">PNG, JPG, WEBP, or GIF · Max 2 MB</div>
+              <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+              <div class="avatar-actions">
+                <button type="button" id="choose-avatar-btn" class="btn-small accent">Choose photo</button>
+                <button type="button" id="remove-avatar-btn" class="btn-small">Remove</button>
+                <button type="button" id="close-avatar-btn" class="btn-small">Done</button>
+              </div>
             </div>
-          </div>
-
-          <div class="future-slot">
-            <p><strong>plaido hub</strong> — ready for feeds, posts, and rooms as you build.</p>
-            <div id="user-id" class="id-chip">User ID: loading...</div>
-          </div>
+            <div class="future-slot"><p><strong>plaido hub</strong> — your profile and account hub.</p><div id="user-id" class="id-chip">User ID: loading...</div></div>
+          </section>
         </section>
-      </div>
 
-      <!-- RIGHT COLUMN: @Search + Requests + Friends -->
-      <div>
-        <section class="panel">
-          <div class="panel-header">
-            <h2 class="panel-title">Find friends by @username</h2>
-            <span id="search-count" class="count-pill">0 results</span>
-          </div>
-
-          <form id="search-form" class="search-row">
-            <div class="input-wrap" style="flex: 1;">
-              <span class="prefix-symbol">@</span>
-              <input
-                type="text"
-                id="search-input"
-                class="has-prefix"
-                placeholder="search username..."
-                maxlength="20"
-              />
+        <section id="page-friends" class="page-view hidden">
+          <div class="page-heading"><div><p class="eyebrow">YOUR CIRCLE</p><h1>Friends</h1><p class="page-subtitle">Find people and manage your connections.</p></div></div>
+          <div class="friends-layout">
+            <div>
+              <section class="panel">
+                <div class="panel-header"><h2 class="panel-title">Find friends by @username</h2><span id="search-count" class="count-pill">0 results</span></div>
+                <form id="search-form" class="search-row">
+                  <div class="input-wrap" style="flex:1;"><span class="prefix-symbol">@</span><input type="text" id="search-input" class="has-prefix" placeholder="search username..." maxlength="20" /></div>
+                  <button type="submit" id="search-btn" class="btn-small accent">Search</button>
+                </form>
+                <div id="search-results" class="user-list"><div class="empty-state">Type a @username and hit Search to find people on plaido.</div></div>
+                <div id="social-message" role="alert"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-header"><h2 class="panel-title">Friend requests</h2><span id="requests-count" class="count-pill">0</span></div>
+                <div id="requests-list" class="user-list"><div class="empty-state">No pending requests right now.</div></div>
+              </section>
             </div>
-            <button type="submit" id="search-btn" class="btn-small accent">Search</button>
-          </form>
-
-          <div id="search-results" class="user-list">
-            <div class="empty-state">Type a @username and hit Search to find people on plaido.</div>
-          </div>
-
-          <div id="social-message" role="alert"></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2 class="panel-title">Friend requests</h2>
-            <span id="requests-count" class="count-pill">0</span>
-          </div>
-          <div id="requests-list" class="user-list">
-            <div class="empty-state">No pending requests right now.</div>
+            <section class="panel">
+              <div class="panel-header"><h2 class="panel-title">Friends</h2><span id="friends-count" class="count-pill">0</span></div>
+              <div id="friends-list" class="user-list"><div class="empty-state">No friends added yet. Search an @username above to connect!</div></div>
+            </section>
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-header">
-            <h2 class="panel-title">Friends</h2>
-            <span id="friends-count" class="count-pill">0</span>
-          </div>
-          <div id="friends-list" class="user-list">
-            <div class="empty-state">No friends added yet. Search an @username above to connect!</div>
-          </div>
+        <section id="page-friend-profile" class="page-view hidden">
+          <button type="button" id="back-to-friends" class="back-link">← Back to friends</button>
+          <div class="page-heading"><div><p class="eyebrow">FRIEND PROFILE</p><h1>Profile</h1><p class="page-subtitle">A closer look at someone in your circle.</p></div></div>
+          <section class="panel friend-profile-panel">
+            <div class="friend-profile-banner">
+              <div id="friend-profile-avatar-initial" class="friend-profile-avatar">U</div>
+              <img id="friend-profile-avatar-img" class="friend-profile-avatar hidden" alt="Friend profile picture" />
+              <div class="friend-profile-meta"><h2 id="friend-profile-handle">@username</h2><span id="friend-profile-number" class="user-num-badge">#—</span><p class="friend-profile-caption">Plaido friend</p></div>
+            </div>
+          </section>
         </section>
-      </div>
+      </main>
     </div>
   </div>
 
+  <style>
+    .workspace{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 76px);max-width:1440px;margin:0 auto}
+    .app-sidebar{position:sticky;top:76px;height:calc(100vh - 76px);padding:28px 16px 18px;border-right:1px solid var(--border,#e8eaf0);display:flex;flex-direction:column;background:var(--surface,#fff)}
+    .sidebar-label,.eyebrow{font-size:10px;letter-spacing:.14em;font-weight:800;color:#9299a8;margin:0 0 14px 10px}
+    .sidebar-link{width:100%;display:flex;align-items:center;gap:13px;border:0;background:transparent;color:#687083;padding:12px 13px;border-radius:11px;text-align:left;font:600 14px Inter,sans-serif;cursor:pointer;margin:2px 0;transition:.18s}
+    .sidebar-link:hover{background:#f4f5f9;color:#252a37}.sidebar-link.active{background:#f0edff;color:#6749d7}
+    .sidebar-icon{width:20px;text-align:center;font-size:18px}.sidebar-divider{height:1px;background:#eceef3;margin:17px 8px}
+    .sidebar-account{margin-top:auto;border-top:1px solid #eceef3;padding:17px 5px 0;display:flex;align-items:center;gap:10px;min-width:0}
+    .sidebar-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ece8ff;color:#6749d7;font-weight:800;object-fit:cover;flex:none}
+    .sidebar-account-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.sidebar-account-copy strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}.sidebar-account-copy span{font-size:11px;color:#9299a8}
+    .page-content{padding:34px clamp(18px,4vw,54px) 60px;min-width:0;max-width:1200px;width:100%;margin:0 auto}
+    .page-view{animation:page-in .2s ease}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px}.page-heading .eyebrow{margin:0 0 8px}.page-heading h1{font-size:29px;letter-spacing:-.04em;margin:0}.page-subtitle{color:#858b99;font-size:13px;margin:7px 0 0}
+    .friends-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:20px;align-items:start}.friends-layout>.panel{min-width:0}
+    .page-placeholder{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}.page-placeholder h2{font-size:17px;margin:14px 0 5px}.page-placeholder p{color:#9299a8;font-size:13px;margin:0}.placeholder-mark{width:52px;height:52px;border-radius:16px;background:#f0edff;color:#6749d7;display:grid;place-items:center;font-size:25px}
+    .profile-page-panel{max-width:760px}.friend-profile-panel{max-width:760px}.friend-profile-banner{display:flex;align-items:center;gap:22px;padding:28px}.friend-profile-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#ece8ff;color:#6749d7;font-size:36px;font-weight:800;flex:none}.friend-profile-meta h2{font-size:24px;margin:0 0 10px}.friend-profile-caption{font-size:13px;color:#9299a8;margin:12px 0 0}.back-link{border:0;background:transparent;color:#6749d7;font:600 13px Inter,sans-serif;cursor:pointer;padding:0;margin:0 0 24px}.user-row-handle-button{border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}.user-row-handle-button:hover{color:#6749d7;text-decoration:underline}
+    @keyframes page-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+    @media(max-width:900px){.workspace{grid-template-columns:190px minmax(0,1fr)}.friends-layout{grid-template-columns:1fr}}
+    @media(max-width:640px){.workspace{display:block}.app-sidebar{position:sticky;z-index:5;top:0;height:auto;padding:9px 10px;border-right:0;border-bottom:1px solid #eceef3;display:flex;flex-direction:row;gap:4px;overflow-x:auto}.sidebar-label,.sidebar-divider,.sidebar-account{display:none}.sidebar-link{justify-content:center;white-space:nowrap;padding:10px 12px;font-size:12px}.sidebar-icon{display:none}.page-content{padding:25px 14px 40px}.page-heading h1{font-size:25px}.friend-profile-banner{padding:20px;gap:15px}.friend-profile-avatar{width:78px;height:78px}}
+  </style>
   <script>
     // ==========================================
     // SUPABASE CONFIGURATION
@@ -225,6 +242,15 @@
     const userEmailEl = document.getElementById('user-email');
     const userIdEl = document.getElementById('user-id');
     const logoutBtn = document.getElementById('logout-btn');
+    const sidebarAvatarInitialEl = document.getElementById('sidebar-avatar-initial');
+    const sidebarAvatarImgEl = document.getElementById('sidebar-avatar-img');
+    const sidebarHandleEl = document.getElementById('sidebar-handle');
+    const friendProfileInitialEl = document.getElementById('friend-profile-avatar-initial');
+    const friendProfileImgEl = document.getElementById('friend-profile-avatar-img');
+    const friendProfileHandleEl = document.getElementById('friend-profile-handle');
+    const friendProfileNumberEl = document.getElementById('friend-profile-number');
+    let currentPage = 'profile';
+    const friendProfiles = new Map();
 
     // Social DOM
     const searchForm = document.getElementById('search-form');
@@ -272,6 +298,53 @@
         userAvatarInitialEl.classList.remove('hidden');
       }
     }
+
+    function renderSidebarAccount(avatarUrl, handle) {
+      sidebarAvatarInitialEl.textContent = (handle || 'P').charAt(0).toUpperCase();
+      sidebarHandleEl.textContent = `@${handle || 'user'}`;
+      if (avatarUrl) {
+        sidebarAvatarImgEl.src = avatarUrl;
+        sidebarAvatarImgEl.classList.remove('hidden');
+        sidebarAvatarInitialEl.classList.add('hidden');
+      } else {
+        sidebarAvatarImgEl.removeAttribute('src');
+        sidebarAvatarImgEl.classList.add('hidden');
+        sidebarAvatarInitialEl.classList.remove('hidden');
+      }
+    }
+
+    function showPage(page) {
+      currentPage = page;
+      document.querySelectorAll('.page-view').forEach((view) => view.classList.add('hidden'));
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.sidebar-link').forEach((link) => {
+        link.classList.toggle('active', link.dataset.page === page || (page === 'friend-profile' && link.dataset.page === 'friends'));
+      });
+    }
+
+    document.querySelectorAll('.sidebar-link').forEach((link) => {
+      link.addEventListener('click', () => showPage(link.dataset.page));
+    });
+
+    function openFriendProfile(friend) {
+      const username = friend.username || 'user';
+      friendProfileHandleEl.textContent = `@${username}`;
+      friendProfileNumberEl.textContent = `#${friend.user_number ?? '—'}`;
+      friendProfileInitialEl.textContent = username.charAt(0).toUpperCase();
+      if (friend.avatar_url) {
+        friendProfileImgEl.src = friend.avatar_url;
+        friendProfileImgEl.classList.remove('hidden');
+        friendProfileInitialEl.classList.add('hidden');
+      } else {
+        friendProfileImgEl.removeAttribute('src');
+        friendProfileImgEl.classList.add('hidden');
+        friendProfileInitialEl.classList.remove('hidden');
+      }
+      showPage('friend-profile');
+    }
+
+    document.getElementById('back-to-friends').addEventListener('click', () => showPage('friends'));
 
     function validateUsername(raw) {
       const value = raw.toLowerCase();
@@ -469,6 +542,7 @@
       } else {
         const currentHandle = userHandleEl.textContent.replace(/^@/, '');
         renderAvatar(cacheBustedUrl, currentHandle);
+        renderSidebarAccount(cacheBustedUrl, currentHandle);
         showMessage(socialMessageEl, 'Profile picture updated!', 'success');
       }
 
@@ -499,6 +573,7 @@
       } else {
         const currentHandle = userHandleEl.textContent.replace(/^@/, '');
         renderAvatar(null, currentHandle);
+        renderSidebarAccount(null, currentHandle);
         showMessage(socialMessageEl, 'Profile picture removed.', 'success');
       }
 
@@ -647,6 +722,12 @@
     });
 
     friendsListEl.addEventListener('click', (e) => {
+      const profileButton = e.target.closest('button[data-view-profile]');
+      if (profileButton) {
+        const friend = friendProfiles.get(String(profileButton.dataset.viewProfile));
+        if (friend) openFriendProfile(friend);
+        return;
+      }
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       handleSocialAction(btn.dataset.action, btn.dataset.id);
@@ -659,6 +740,8 @@
       const incoming = Array.isArray(data.incoming) ? data.incoming : [];
       const outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
       const friends = Array.isArray(data.friends) ? data.friends : [];
+      friendProfiles.clear();
+      friends.forEach((friend) => friendProfiles.set(String(friend.id), friend));
 
       requestsCountEl.textContent = String(incoming.length);
       friendsCountEl.textContent = String(friends.length);
@@ -708,7 +791,7 @@
             <div class="user-row-left">
               ${createMiniAvatarHtml(u.username, u.avatar_url)}
               <div class="user-row-info">
-                <div class="user-row-handle">@${escapeHtml(u.username)}</div>
+                <div class="user-row-handle"><button type="button" class="user-row-handle-button" data-view-profile="${escapeHtml(u.id)}">@${escapeHtml(u.username)}</button></div>
                 <div class="user-row-sub">Friend · User #${escapeHtml(u.user_number)}</div>
               </div>
             </div>
@@ -733,6 +816,8 @@
       userNumBadgeEl.textContent = '#—';
       userIdEl.textContent = 'User ID: assigning...';
       renderAvatar(null, fallbackHandle);
+      renderSidebarAccount(null, fallbackHandle);
+      showPage('profile');
 
       for (let attempt = 0; attempt < 4; attempt++) {
         const { data, error } = await supabaseClient.rpc('get_my_profile');
@@ -744,6 +829,7 @@
           userNumBadgeEl.textContent = `#${row.user_number}`;
           userIdEl.textContent = `User ID: ${row.user_number}`;
           renderAvatar(row.avatar_url, handle);
+          renderSidebarAccount(row.avatar_url, handle);
           await loadSocialNetwork();
           return;
         }
