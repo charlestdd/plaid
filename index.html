@@ -3,58 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auth Portal</title>
-  <!-- Supabase JS Client via CDN -->
+  <title>plaid — Join the conversation</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --error: #f85149;
-      --success: #3fb950;
+      --bg-black: #050608;
+      --surface: #0b0e14;
+      --surface-elevated: #111622;
+      --border: #1e2636;
+      --white: #ffffff;
+      --text-muted: #8a99ad;
+      --light-blue: #7dd3fc;
+      --light-blue-hover: #bae6fd;
+      --light-blue-tint: rgba(125, 211, 252, 0.09);
+      --error: #f87171;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: var(--bg-black);
+      color: var(--white);
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 20px;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, rgba(125, 211, 252, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125, 211, 252, 0.035) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
     }
 
-    .container {
-      background-color: var(--card);
+    body::before {
+      content: "";
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.13) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(11, 14, 20, 0.93);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      padding: 34px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(125, 211, 252, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--white);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 2px;
+      padding: 4px;
+    }
+
+    .brand-mark span:nth-child(1) { background: var(--bg-black); border-radius: 2px; }
+    .brand-mark span:nth-child(2) { background: var(--light-blue); border-radius: 2px; }
+    .brand-mark span:nth-child(3) { background: var(--light-blue); border-radius: 2px; }
+    .brand-mark span:nth-child(4) { background: var(--bg-black); border-radius: 2px; }
+
+    .brand-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--white);
+    }
+
+    .brand-tag {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--light-blue);
+      background: var(--light-blue-tint);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-black);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 32px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-
-    h2 {
-      margin-bottom: 8px;
-      font-size: 1.5rem;
-    }
-
-    p.subtitle {
-      color: var(--muted);
-      font-size: 0.9rem;
+      padding: 4px;
       margin-bottom: 24px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--surface-elevated);
+      color: var(--white);
+      border: 1px solid rgba(125, 211, 252, 0.22);
     }
 
     .form-group {
@@ -63,143 +165,320 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
-      margin-bottom: 6px;
-      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
 
     input {
       width: 100%;
-      padding: 10px 12px;
-      background-color: var(--bg);
+      padding: 12px 14px;
+      background-color: var(--bg-black);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 0.95rem;
+      border-radius: 11px;
+      color: var(--white);
+      font-size: 0.93rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder {
+      color: #475569;
     }
 
     input:focus {
-      border-color: var(--accent);
+      border-color: var(--light-blue);
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.14);
     }
 
-    button {
-      width: 100%;
-      padding: 10px;
-      background-color: var(--accent);
-      color: white;
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      background: none;
       border: none;
-      border-radius: 6px;
-      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.2s;
+      padding: 4px;
+    }
+
+    .toggle-pw:hover {
+      color: var(--light-blue);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--light-blue);
+      color: #050608;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
       margin-top: 8px;
     }
 
-    button:hover {
-      background-color: var(--accent-hover);
+    .btn-primary:hover {
+      background-color: var(--light-blue-hover);
     }
 
-    button:disabled {
-      opacity: 0.6;
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
-    button.secondary {
+    .btn-outline {
+      width: 100%;
+      padding: 11px;
       background-color: transparent;
+      color: var(--white);
       border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    button.secondary:hover {
-      background-color: var(--border);
-    }
-
-    .toggle-text {
-      text-align: center;
-      margin-top: 20px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .toggle-text a {
-      color: var(--accent);
-      text-decoration: none;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
     }
 
-    .toggle-text a:hover {
-      text-decoration: underline;
+    .btn-outline:hover {
+      border-color: var(--light-blue);
+      background-color: var(--light-blue-tint);
     }
 
     #message {
       margin-top: 16px;
-      font-size: 0.85rem;
-      text-align: center;
-      min-height: 20px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      border-radius: 10px;
+      transition: all 0.2s;
     }
 
-    .error { color: var(--error); }
-    .success { color: var(--success); }
+    #message.error {
+      padding: 10px 12px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: var(--error);
+    }
 
-    .hidden { display: none; }
+    #message.success {
+      padding: 10px 12px;
+      background: var(--light-blue-tint);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      color: var(--light-blue);
+    }
 
-    .user-info {
-      background: var(--bg);
-      padding: 12px;
-      border-radius: 6px;
+    .profile-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-black);
       border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--white) 0%, var(--light-blue) 100%);
+      color: var(--bg-black);
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-meta {
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .handle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-handle {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-num-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--bg-black);
+      background: var(--light-blue);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .profile-email {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--light-blue);
+      margin-top: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--light-blue);
+      box-shadow: 0 0 8px var(--light-blue);
+    }
+
+    .feed-placeholder {
+      background: var(--bg-black);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
       margin-bottom: 20px;
+    }
+
+    .feed-placeholder p {
+      color: var(--text-muted);
       font-size: 0.85rem;
-      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .feed-placeholder strong {
+      color: var(--white);
+    }
+
+    .id-chip {
+      display: inline-block;
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--light-blue);
+      background: var(--light-blue-tint);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
 
-  <!-- AUTH VIEW (Login & Signup) -->
-  <div id="auth-view" class="container">
-    <h2 id="form-title">Welcome Back</h2>
-    <p id="form-subtitle" class="subtitle">Log in</p>
+  <!-- AUTH VIEW -->
+  <main id="auth-view" class="card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="brand-name">plaid</span>
+      <span class="brand-tag">beta</span>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button type="button" id="tab-login" class="mode-tab active">Log In</button>
+      <button type="button" id="tab-signup" class="mode-tab">Sign Up</button>
+    </div>
+
+    <h1 id="form-title">Welcome back</h1>
+    <p id="form-subtitle" class="subtitle">Log in to see what's happening on plaid.</p>
 
     <form id="auth-form">
       <div class="form-group">
         <label for="email">Email</label>
-        <input type="email" id="email" placeholder="bear@example.com" required />
+        <div class="input-wrap">
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
       </div>
+
       <div class="form-group">
         <label for="password">Password</label>
-        <input type="password" id="password" placeholder="••••••••" minlength="6" required />
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="Min. 6 characters" minlength="6" required />
+          <button type="button" id="toggle-pw" class="toggle-pw">Show</button>
+        </div>
       </div>
-      <button type="submit" id="submit-btn">Log In</button>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Log in</button>
     </form>
 
-    <div id="message"></div>
+    <div id="message" role="alert"></div>
+  </main>
 
-    <div class="toggle-text">
-      <span id="toggle-prompt">Don't have an account?</span>
-      <a id="toggle-link">Sign up</a>
-    </div>
-  </div>
-
-  <!-- DASHBOARD VIEW (Logged In) -->
-  <div id="dashboard-view" class="container hidden">
-    <h2>Dashboard</h2>
-    <p class="subtitle">You are securely authenticated.</p>
-    
-    <div class="user-info">
-      <strong>User Email:</strong> <span id="user-email"></span><br><br>
-      <strong>User ID:</strong> <span id="user-id"></span>
+  <!-- SIGNED-IN SOCIAL VIEW -->
+  <main id="dashboard-view" class="card hidden">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="brand-name">plaid</span>
+      <span class="brand-tag">online</span>
     </div>
 
-    <button id="logout-btn" class="secondary">Log Out</button>
-  </div>
+    <div class="profile-banner">
+      <div id="user-avatar" class="avatar">P</div>
+      <div class="profile-meta">
+        <div class="handle-row">
+          <div id="user-handle" class="profile-handle">@user</div>
+          <span id="user-num-badge" class="user-num-badge">#—</span>
+        </div>
+        <div id="user-email" class="profile-email"></div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          Signed in
+        </div>
+      </div>
+    </div>
+
+    <div class="feed-placeholder">
+      <p><strong>You're on plaid.</strong> Your member ID has been assigned and your account is ready.</p>
+      <div id="user-id" class="id-chip">User ID: loading...</div>
+    </div>
+
+    <button id="logout-btn" class="btn-outline">Log out</button>
+  </main>
 
   <script>
     // ==========================================
-    // 1. REPLACE THESE WITH YOUR SUPABASE KEYS
+    // SUPABASE CONFIGURATION
     // ==========================================
     const SUPABASE_URL = 'https://pecnerkagqzmocylbkwf.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlY25lcmthZ3F6bW9jeWxia3dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAwNDQsImV4cCI6MjExMTc2NjA0NH0.P_XHEjWbMs-qxUPI6LMZW8n3lvBhMb7qusOxrrdUWuo';
@@ -212,51 +491,64 @@
     const authForm = document.getElementById('auth-form');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
+    const togglePwBtn = document.getElementById('toggle-pw');
     const submitBtn = document.getElementById('submit-btn');
     const formTitle = document.getElementById('form-title');
     const formSubtitle = document.getElementById('form-subtitle');
-    const togglePrompt = document.getElementById('toggle-prompt');
-    const toggleLink = document.getElementById('toggle-link');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
     const messageEl = document.getElementById('message');
+    const userAvatarEl = document.getElementById('user-avatar');
+    const userHandleEl = document.getElementById('user-handle');
+    const userNumBadgeEl = document.getElementById('user-num-badge');
     const userEmailEl = document.getElementById('user-email');
     const userIdEl = document.getElementById('user-id');
     const logoutBtn = document.getElementById('logout-btn');
 
     let isLoginMode = true;
 
-    // Toggle between Login and Signup modes
-    toggleLink.addEventListener('click', () => {
-      isLoginMode = !isLoginMode;
+    function setMode(login) {
+      isLoginMode = login;
       messageEl.textContent = '';
-      
+      messageEl.className = '';
+
       if (isLoginMode) {
-        formTitle.textContent = 'Welcome Back';
-        formSubtitle.textContent = 'Log in to access your dashboard';
-        submitBtn.textContent = 'Log In';
-        togglePrompt.textContent = "Don't have an account?";
-        toggleLink.textContent = 'Sign up';
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        formTitle.textContent = 'Welcome back';
+        formSubtitle.textContent = "Log in to see what's happening on plaid.";
+        submitBtn.textContent = 'Log in';
       } else {
-        formTitle.textContent = 'Create Account';
-        formSubtitle.textContent = 'Sign up with your email and a password';
-        submitBtn.textContent = 'Sign Up';
-        togglePrompt.textContent = 'Already have an account?';
-        toggleLink.textContent = 'Log in';
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        formTitle.textContent = 'Join plaid';
+        formSubtitle.textContent = 'Create an account to post, connect, and share.';
+        submitBtn.textContent = 'Create account';
       }
+    }
+
+    tabLogin.addEventListener('click', () => setMode(true));
+    tabSignup.addEventListener('click', () => setMode(false));
+
+    togglePwBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePwBtn.textContent = isHidden ? 'Hide' : 'Show';
     });
 
-    // Handle Form Submission
     authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       messageEl.textContent = '';
       messageEl.className = '';
       submitBtn.disabled = true;
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = 'Just a sec...';
 
       const email = emailInput.value.trim();
       const password = passwordInput.value;
 
       if (isLoginMode) {
-        // LOG IN
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
+        const { error } = await supabaseClient.auth.signInWithPassword({
           email,
           password,
         });
@@ -265,7 +557,6 @@
           showMessage(error.message, 'error');
         }
       } else {
-        // SIGN UP
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
@@ -274,29 +565,52 @@
         if (error) {
           showMessage(error.message, 'error');
         } else if (data.user && !data.session) {
-          showMessage('Check your email for the confirmation link!', 'success');
+          showMessage('Check your email to verify your plaid account!', 'success');
         }
       }
 
       submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
     });
 
-    // Handle Log Out
     logoutBtn.addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
     });
 
-    // Listen for Auth State Changes (auto-updates UI on login/logout/refresh)
+    async function loadUserProfile(user) {
+      const email = user.email || 'member@plaid';
+      const handlePrefix = email.split('@')[0];
+
+      userAvatarEl.textContent = handlePrefix.charAt(0).toUpperCase();
+      userHandleEl.textContent = `@${handlePrefix}`;
+      userEmailEl.textContent = email;
+
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('user_number')
+        .eq('id', user.id)
+        .single();
+
+      if (!error && data) {
+        userNumBadgeEl.textContent = `#${data.user_number}`;
+        userIdEl.textContent = `User ID: ${data.user_number}`;
+      } else {
+        userNumBadgeEl.textContent = '#—';
+        userIdEl.textContent = 'User ID: assigning...';
+      }
+    }
+
     supabaseClient.auth.onAuthStateChange((event, session) => {
       if (session && session.user) {
         authView.classList.add('hidden');
         dashboardView.classList.remove('hidden');
-        userEmailEl.textContent = session.user.email;
-        userIdEl.textContent = session.user.id;
+        loadUserProfile(session.user);
       } else {
         authView.classList.remove('hidden');
         dashboardView.classList.add('hidden');
         authForm.reset();
+        passwordInput.type = 'password';
+        togglePwBtn.textContent = 'Show';
       }
     });
 
