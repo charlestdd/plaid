@@ -177,6 +177,15 @@
       align-items: center;
     }
 
+    .prefix-symbol {
+      position: absolute;
+      left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--light-blue);
+      pointer-events: none;
+    }
+
     input {
       width: 100%;
       padding: 12px 14px;
@@ -189,13 +198,31 @@
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
+    input.has-prefix {
+      padding-left: 30px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+    }
+
     input::placeholder {
       color: #475569;
+      font-family: 'Inter', sans-serif;
     }
 
     input:focus {
       border-color: var(--light-blue);
       box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.14);
+    }
+
+    .field-hint {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .field-hint.invalid {
+      color: var(--error);
     }
 
     .toggle-pw {
@@ -422,6 +449,24 @@
     <p id="form-subtitle" class="subtitle">Log in to see what's happening on plaid.</p>
 
     <form id="auth-form">
+      <div id="username-group" class="form-group hidden">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="prefix-symbol">@</span>
+          <input
+            type="text"
+            id="username"
+            class="has-prefix"
+            placeholder="your_handle"
+            maxlength="20"
+            autocomplete="username"
+          />
+        </div>
+        <div id="username-hint" class="field-hint">
+          3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _
+        </div>
+      </div>
+
       <div class="form-group">
         <label for="email">Email</label>
         <div class="input-wrap">
@@ -469,7 +514,7 @@
     </div>
 
     <div class="feed-placeholder">
-      <p><strong>You're on plaid.</strong> Your member ID has been assigned and your account is ready.</p>
+      <p><strong>You're on plaid.</strong> Your username and member ID are set up.</p>
       <div id="user-id" class="id-chip">User ID: loading...</div>
     </div>
 
@@ -489,6 +534,9 @@
     const authView = document.getElementById('auth-view');
     const dashboardView = document.getElementById('dashboard-view');
     const authForm = document.getElementById('auth-form');
+    const usernameGroup = document.getElementById('username-group');
+    const usernameInput = document.getElementById('username');
+    const usernameHint = document.getElementById('username-hint');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const togglePwBtn = document.getElementById('toggle-pw');
@@ -507,6 +555,49 @@
 
     let isLoginMode = true;
 
+    // Username validation helper:
+    // - 3 to 20 characters
+    // - only 0-9, a-z, . and _
+    // - cannot start with - or _ (and must start with letter or number)
+    function validateUsername(raw) {
+      const value = raw.toLowerCase();
+
+      if (value.length < 3 || value.length > 20) {
+        return { valid: false, value, error: 'Username must be 3 to 20 characters long.' };
+      }
+      if (/^[-_]/.test(value)) {
+        return { valid: false, value, error: 'Username cannot start with - or _.' };
+      }
+      if (!/^[a-z0-9][a-z0-9._]{2,19}$/.test(value)) {
+        return {
+          valid: false,
+          value,
+          error: 'Only a–z, 0–9, . and _ are allowed (must start with a letter or number).'
+        };
+      }
+      return { valid: true, value, error: '' };
+    }
+
+    usernameInput.addEventListener('input', () => {
+      const cleaned = usernameInput.value.toLowerCase();
+      if (usernameInput.value !== cleaned) {
+        usernameInput.value = cleaned;
+      }
+      if (!cleaned) {
+        usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
+        usernameHint.classList.remove('invalid');
+        return;
+      }
+      const check = validateUsername(cleaned);
+      if (!check.valid) {
+        usernameHint.textContent = check.error;
+        usernameHint.classList.add('invalid');
+      } else {
+        usernameHint.textContent = 'Looks good!';
+        usernameHint.classList.remove('invalid');
+      }
+    });
+
     function setMode(login) {
       isLoginMode = login;
       messageEl.textContent = '';
@@ -515,14 +606,18 @@
       if (isLoginMode) {
         tabLogin.classList.add('active');
         tabSignup.classList.remove('active');
+        usernameGroup.classList.add('hidden');
+        usernameInput.required = false;
         formTitle.textContent = 'Welcome back';
         formSubtitle.textContent = "Log in to see what's happening on plaid.";
         submitBtn.textContent = 'Log in';
       } else {
         tabSignup.classList.add('active');
         tabLogin.classList.remove('active');
+        usernameGroup.classList.remove('hidden');
+        usernameInput.required = true;
         formTitle.textContent = 'Join plaid';
-        formSubtitle.textContent = 'Create an account to post, connect, and share.';
+        formSubtitle.textContent = 'Pick a username and create your account.';
         submitBtn.textContent = 'Create account';
       }
     }
@@ -557,9 +652,43 @@
           showMessage(error.message, 'error');
         }
       } else {
+        const check = validateUsername(usernameInput.value.trim());
+        if (!check.valid) {
+          showMessage(check.error, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          return;
+        }
+
+        // Check if username is already taken
+        const { data: existing, error: lookupError } = await supabaseClient
+          .from('profiles')
+          .select('username')
+          .eq('username', check.value)
+          .maybeSingle();
+
+        if (lookupError) {
+          showMessage(lookupError.message, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          return;
+        }
+
+        if (existing) {
+          showMessage(`@${check.value} is already taken. Try another username.`, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          return;
+        }
+
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              username: check.value,
+            },
+          },
         });
 
         if (error) {
@@ -579,17 +708,19 @@
 
     async function loadUserProfile(user) {
       const email = user.email || 'member@plaid';
-      const handlePrefix = email.split('@')[0];
+      const fallbackHandle = user.user_metadata?.username || email.split('@')[0];
 
-      userAvatarEl.textContent = handlePrefix.charAt(0).toUpperCase();
-      userHandleEl.textContent = `@${handlePrefix}`;
       userEmailEl.textContent = email;
 
       const { data, error } = await supabaseClient
         .from('profiles')
-        .select('user_number')
+        .select('user_number, username')
         .eq('id', user.id)
         .single();
+
+      const handle = (!error && data?.username) ? data.username : fallbackHandle;
+      userAvatarEl.textContent = handle.charAt(0).toUpperCase();
+      userHandleEl.textContent = `@${handle}`;
 
       if (!error && data) {
         userNumBadgeEl.textContent = `#${data.user_number}`;
@@ -609,6 +740,8 @@
         authView.classList.remove('hidden');
         dashboardView.classList.add('hidden');
         authForm.reset();
+        usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
+        usernameHint.classList.remove('invalid');
         passwordInput.type = 'password';
         togglePwBtn.textContent = 'Show';
       }
