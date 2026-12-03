@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>plaido — Join the conversation</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- AUTH VIEW -->
+  <main id="auth-view" class="card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="brand-name">plaido</span>
+      <span class="brand-tag">beta</span>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button type="button" id="tab-login" class="mode-tab active">Log In</button>
+      <button type="button" id="tab-signup" class="mode-tab">Sign Up</button>
+    </div>
+
+    <h1 id="form-title">Welcome back</h1>
+    <p id="form-subtitle" class="subtitle">Log in to see what's happening on plaido.</p>
+
+    <form id="auth-form">
+      <div id="username-group" class="form-group hidden">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="prefix-symbol">@</span>
+          <input
+            type="text"
+            id="username"
+            class="has-prefix"
+            placeholder="your_handle"
+            maxlength="20"
+            autocomplete="username"
+          />
+        </div>
+        <div id="username-hint" class="field-hint">
+          3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="Min. 6 characters" minlength="6" required />
+          <button type="button" id="toggle-pw" class="toggle-pw">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Log in</button>
+    </form>
+
+    <div id="message" role="alert"></div>
+  </main>
+
+  <!-- SIGNED-IN APP SHELL -->
+  <div id="dashboard-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <span class="brand-name">plaido</span>
+        <span class="brand-tag">social</span>
+      </div>
+      <div class="topbar-right">
+        <div class="status-badge" style="margin-top:0;"><span class="status-dot"></span>Online</div>
+        <button id="logout-btn" class="btn-outline">Log out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="app-sidebar" aria-label="Main navigation">
+        <div class="sidebar-label">MENU</div>
+        <button type="button" class="sidebar-link" data-page="feed"><span class="sidebar-icon">⌂</span>Feed</button>
+        <button type="button" class="sidebar-link" data-page="messages"><span class="sidebar-icon">✉</span>Messages</button>
+        <button type="button" class="sidebar-link active" data-page="profile"><span class="sidebar-icon">◉</span>Profile</button>
+        <div class="sidebar-divider"></div>
+        <button type="button" class="sidebar-link" data-page="friends"><span class="sidebar-icon">♧</span>Friends</button>
+        <div class="sidebar-account">
+          <div id="sidebar-avatar-initial" class="sidebar-avatar">P</div>
+          <img id="sidebar-avatar-img" class="sidebar-avatar hidden" alt="" />
+          <div class="sidebar-account-copy">
+            <strong id="sidebar-handle">@user</strong>
+            <span>Signed in</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="page-content">
+        <section id="page-feed" class="page-view hidden">
+          <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Feed</h1><p class="page-subtitle">Updates from your plaido circle.</p></div></div>
+          <section class="panel page-placeholder"><div class="placeholder-mark">⌂</div><h2>Your feed is quiet for now</h2><p>When posts and updates are available, they’ll appear here.</p></section>
+        </section>
+
+        <section id="page-messages" class="page-view hidden">
+          <div class="page-heading"><div><p class="eyebrow">YOUR CONVERSATIONS</p><h1>Messages</h1><p class="page-subtitle">Private conversations with your friends.</p></div></div>
+          <section class="panel page-placeholder"><div class="placeholder-mark">✉</div><h2>Messages are coming soon</h2><p>Your conversations will live here.</p></section>
+        </section>
+
+        <section id="page-profile" class="page-view">
+          <div class="page-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h1>Profile</h1><p class="page-subtitle">Your plaido identity and account details.</p></div></div>
+          <section class="panel profile-page-panel">
+            <div class="profile-banner">
+              <div class="avatar-box">
+                <div id="user-avatar-initial" class="avatar">P</div>
+                <img id="user-avatar-img" class="avatar hidden" alt="Profile picture" />
+                <button type="button" id="open-avatar-btn" class="avatar-edit-btn">Edit</button>
+              </div>
+              <div class="profile-meta">
+                <div class="handle-row"><div id="user-handle" class="profile-handle">@user</div><span id="user-num-badge" class="user-num-badge">#—</span></div>
+                <div id="user-email" class="profile-email"></div>
+                <div class="status-badge"><span class="status-dot"></span>Signed in</div>
+              </div>
+            </div>
+            <div id="avatar-editor" class="avatar-editor hidden">
+              <div class="avatar-editor-title">Profile picture</div>
+              <div class="avatar-editor-sub">PNG, JPG, WEBP, or GIF · Max 2 MB</div>
+              <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+              <div class="avatar-actions">
+                <button type="button" id="choose-avatar-btn" class="btn-small accent">Choose photo</button>
+                <button type="button" id="remove-avatar-btn" class="btn-small">Remove</button>
+                <button type="button" id="close-avatar-btn" class="btn-small">Done</button>
+              </div>
+            </div>
+            <div class="future-slot"><p><strong>plaido hub</strong> — your profile and account hub.</p><div id="user-id" class="id-chip">User ID: loading...</div></div>
+          </section>
+        </section>
+
+        <section id="page-friends" class="page-view hidden">
+          <div class="page-heading"><div><p class="eyebrow">YOUR CIRCLE</p><h1>Friends</h1><p class="page-subtitle">Find people and manage your connections.</p></div></div>
+          <div class="friends-layout">
+            <div>
+              <section class="panel">
+                <div class="panel-header"><h2 class="panel-title">Find friends by @username</h2><span id="search-count" class="count-pill">0 results</span></div>
+                <form id="search-form" class="search-row">
+                  <div class="input-wrap" style="flex:1;"><span class="prefix-symbol">@</span><input type="text" id="search-input" class="has-prefix" placeholder="search username..." maxlength="20" /></div>
+                  <button type="submit" id="search-btn" class="btn-small accent">Search</button>
+                </form>
+                <div id="search-results" class="user-list"><div class="empty-state">Type a @username and hit Search to find people on plaido.</div></div>
+                <div id="social-message" role="alert"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-header"><h2 class="panel-title">Friend requests</h2><span id="requests-count" class="count-pill">0</span></div>
+                <div id="requests-list" class="user-list"><div class="empty-state">No pending requests right now.</div></div>
+              </section>
+            </div>
+            <section class="panel">
+              <div class="panel-header"><h2 class="panel-title">Friends</h2><span id="friends-count" class="count-pill">0</span></div>
+              <div id="friends-list" class="user-list"><div class="empty-state">No friends added yet. Search an @username above to connect!</div></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="page-friend-profile" class="page-view hidden">
+          <button type="button" id="back-to-friends" class="back-link">← Back to friends</button>
+          <div class="page-heading"><div><p class="eyebrow">FRIEND PROFILE</p><h1>Profile</h1><p class="page-subtitle">A closer look at someone in your circle.</p></div></div>
+          <section class="panel friend-profile-panel">
+            <div class="friend-profile-banner">
+              <div id="friend-profile-avatar-initial" class="friend-profile-avatar">U</div>
+              <img id="friend-profile-avatar-img" class="friend-profile-avatar hidden" alt="Friend profile picture" />
+              <div class="friend-profile-meta"><h2 id="friend-profile-handle">@username</h2><span id="friend-profile-number" class="user-num-badge">#—</span><p class="friend-profile-caption">Plaido friend</p></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <style>
+    .workspace{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 76px);max-width:1440px;margin:0 auto}
+    .app-sidebar{position:sticky;top:76px;height:calc(100vh - 76px);padding:28px 16px 18px;border-right:1px solid var(--border,#e8eaf0);display:flex;flex-direction:column;background:var(--surface,#fff)}
+    .sidebar-label,.eyebrow{font-size:10px;letter-spacing:.14em;font-weight:800;color:#9299a8;margin:0 0 14px 10px}
+    .sidebar-link{width:100%;display:flex;align-items:center;gap:13px;border:0;background:transparent;color:#687083;padding:12px 13px;border-radius:11px;text-align:left;font:600 14px Inter,sans-serif;cursor:pointer;margin:2px 0;transition:.18s}
+    .sidebar-link:hover{background:#f4f5f9;color:#252a37}.sidebar-link.active{background:#f0edff;color:#6749d7}
+    .sidebar-icon{width:20px;text-align:center;font-size:18px}.sidebar-divider{height:1px;background:#eceef3;margin:17px 8px}
+    .sidebar-account{margin-top:auto;border-top:1px solid #eceef3;padding:17px 5px 0;display:flex;align-items:center;gap:10px;min-width:0}
+    .sidebar-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ece8ff;color:#6749d7;font-weight:800;object-fit:cover;flex:none}
+    .sidebar-account-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.sidebar-account-copy strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}.sidebar-account-copy span{font-size:11px;color:#9299a8}
+    .page-content{padding:34px clamp(18px,4vw,54px) 60px;min-width:0;max-width:1200px;width:100%;margin:0 auto}
+    .page-view{animation:page-in .2s ease}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px}.page-heading .eyebrow{margin:0 0 8px}.page-heading h1{font-size:29px;letter-spacing:-.04em;margin:0}.page-subtitle{color:#858b99;font-size:13px;margin:7px 0 0}
+    .friends-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:20px;align-items:start}.friends-layout>.panel{min-width:0}
+    .page-placeholder{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}.page-placeholder h2{font-size:17px;margin:14px 0 5px}.page-placeholder p{color:#9299a8;font-size:13px;margin:0}.placeholder-mark{width:52px;height:52px;border-radius:16px;background:#f0edff;color:#6749d7;display:grid;place-items:center;font-size:25px}
+    .profile-page-panel{max-width:760px}.friend-profile-panel{max-width:760px}.friend-profile-banner{display:flex;align-items:center;gap:22px;padding:28px}.friend-profile-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#ece8ff;color:#6749d7;font-size:36px;font-weight:800;flex:none}.friend-profile-meta h2{font-size:24px;margin:0 0 10px}.friend-profile-caption{font-size:13px;color:#9299a8;margin:12px 0 0}.back-link{border:0;background:transparent;color:#6749d7;font:600 13px Inter,sans-serif;cursor:pointer;padding:0;margin:0 0 24px}.user-row-handle-button{border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}.user-row-handle-button:hover{color:#6749d7;text-decoration:underline}
+    @keyframes page-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+    @media(max-width:900px){.workspace{grid-template-columns:190px minmax(0,1fr)}.friends-layout{grid-template-columns:1fr}}
+    @media(max-width:640px){.workspace{display:block}.app-sidebar{position:sticky;z-index:5;top:0;height:auto;padding:9px 10px;border-right:0;border-bottom:1px solid #eceef3;display:flex;flex-direction:row;gap:4px;overflow-x:auto}.sidebar-label,.sidebar-divider,.sidebar-account{display:none}.sidebar-link{justify-content:center;white-space:nowrap;padding:10px 12px;font-size:12px}.sidebar-icon{display:none}.page-content{padding:25px 14px 40px}.page-heading h1{font-size:25px}.friend-profile-banner{padding:20px;gap:15px}.friend-profile-avatar{width:78px;height:78px}}
+  </style>
+  <script>
+    // ==========================================
+    // SUPABASE CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = 'https://pecnerkagqzmocylbkwf.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlY25lcmthZ3F6bW9jeWxia3dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAwNDQsImV4cCI6MjExMTc2NjA0NH0.P_XHEjWbMs-qxUPI6LMZW8n3lvBhMb7qusOxrrdUWuo';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // DOM Elements
+    const authView = document.getElementById('auth-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const authForm = document.getElementById('auth-form');
+    const usernameGroup = document.getElementById('username-group');
+    const usernameInput = document.getElementById('username');
+    const usernameHint = document.getElementById('username-hint');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const togglePwBtn = document.getElementById('toggle-pw');
+    const submitBtn = document.getElementById('submit-btn');
+    const formTitle = document.getElementById('form-title');
+    const formSubtitle = document.getElementById('form-subtitle');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const messageEl = document.getElementById('message');
+    const socialMessageEl = document.getElementById('social-message');
+
+    // Profile & Avatar DOM
+    const userAvatarInitialEl = document.getElementById('user-avatar-initial');
+    const userAvatarImgEl = document.getElementById('user-avatar-img');
+    const openAvatarBtn = document.getElementById('open-avatar-btn');
+    const avatarEditorEl = document.getElementById('avatar-editor');
+    const avatarFileInput = document.getElementById('avatar-file-input');
+    const chooseAvatarBtn = document.getElementById('choose-avatar-btn');
+    const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+    const closeAvatarBtn = document.getElementById('close-avatar-btn');
+    const userHandleEl = document.getElementById('user-handle');
+    const userNumBadgeEl = document.getElementById('user-num-badge');
+    const userEmailEl = document.getElementById('user-email');
+    const userIdEl = document.getElementById('user-id');
+    const logoutBtn = document.getElementById('logout-btn');
+    const sidebarAvatarInitialEl = document.getElementById('sidebar-avatar-initial');
+    const sidebarAvatarImgEl = document.getElementById('sidebar-avatar-img');
+    const sidebarHandleEl = document.getElementById('sidebar-handle');
+    const friendProfileInitialEl = document.getElementById('friend-profile-avatar-initial');
+    const friendProfileImgEl = document.getElementById('friend-profile-avatar-img');
+    const friendProfileHandleEl = document.getElementById('friend-profile-handle');
+    const friendProfileNumberEl = document.getElementById('friend-profile-number');
+    let currentPage = 'profile';
+    const friendProfiles = new Map();
+
+    // Social DOM
+    const searchForm = document.getElementById('search-form');
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const searchCountEl = document.getElementById('search-count');
+    const searchResultsEl = document.getElementById('search-results');
+    const requestsCountEl = document.getElementById('requests-count');
+    const requestsListEl = document.getElementById('requests-list');
+    const friendsCountEl = document.getElementById('friends-count');
+    const friendsListEl = document.getElementById('friends-list');
+
+    let isLoginMode = true;
+    let currentUser = null;
+    let lastSearchQuery = '';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function createMiniAvatarHtml(username, avatarUrl) {
+      const initial = escapeHtml((username || 'U').charAt(0).toUpperCase());
+      if (avatarUrl) {
+        return `<img class="mini-avatar" src="${escapeHtml(avatarUrl)}" alt="@${escapeHtml(username)}" />`;
+      }
+      return `<div class="mini-avatar">${initial}</div>`;
+    }
+
+    function renderAvatar(avatarUrl, handle) {
+      const initial = (handle || 'P').charAt(0).toUpperCase();
+      userAvatarInitialEl.textContent = initial;
+
+      if (avatarUrl) {
+        userAvatarImgEl.src = avatarUrl;
+        userAvatarImgEl.classList.remove('hidden');
+        userAvatarInitialEl.classList.add('hidden');
+      } else {
+        userAvatarImgEl.removeAttribute('src');
+        userAvatarImgEl.classList.add('hidden');
+        userAvatarInitialEl.classList.remove('hidden');
+      }
+    }
+
+    function renderSidebarAccount(avatarUrl, handle) {
+      sidebarAvatarInitialEl.textContent = (handle || 'P').charAt(0).toUpperCase();
+      sidebarHandleEl.textContent = `@${handle || 'user'}`;
+      if (avatarUrl) {
+        sidebarAvatarImgEl.src = avatarUrl;
+        sidebarAvatarImgEl.classList.remove('hidden');
+        sidebarAvatarInitialEl.classList.add('hidden');
+      } else {
+        sidebarAvatarImgEl.removeAttribute('src');
+        sidebarAvatarImgEl.classList.add('hidden');
+        sidebarAvatarInitialEl.classList.remove('hidden');
+      }
+    }
+
+    function showPage(page) {
+      currentPage = page;
+      document.querySelectorAll('.page-view').forEach((view) => view.classList.add('hidden'));
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.sidebar-link').forEach((link) => {
+        link.classList.toggle('active', link.dataset.page === page || (page === 'friend-profile' && link.dataset.page === 'friends'));
+      });
+    }
+
+    document.querySelectorAll('.sidebar-link').forEach((link) => {
+      link.addEventListener('click', () => showPage(link.dataset.page));
+    });
+
+    function openFriendProfile(friend) {
+      const username = friend.username || 'user';
+      friendProfileHandleEl.textContent = `@${username}`;
+      friendProfileNumberEl.textContent = `#${friend.user_number ?? '—'}`;
+      friendProfileInitialEl.textContent = username.charAt(0).toUpperCase();
+      if (friend.avatar_url) {
+        friendProfileImgEl.src = friend.avatar_url;
+        friendProfileImgEl.classList.remove('hidden');
+        friendProfileInitialEl.classList.add('hidden');
+      } else {
+        friendProfileImgEl.removeAttribute('src');
+        friendProfileImgEl.classList.add('hidden');
+        friendProfileInitialEl.classList.remove('hidden');
+      }
+      showPage('friend-profile');
+    }
+
+    document.getElementById('back-to-friends').addEventListener('click', () => showPage('friends'));
+
+    function validateUsername(raw) {
+      const value = raw.toLowerCase();
+
+      if (value.length < 3 || value.length > 20) {
+        return { valid: false, value, error: 'Username must be 3 to 20 characters long.' };
+      }
+      if (/^[-_]/.test(value)) {
+        return { valid: false, value, error: 'Username cannot start with - or _.' };
+      }
+      if (!/^[a-z0-9][a-z0-9._]{2,19}$/.test(value)) {
+        return {
+          valid: false,
+          value,
+          error: 'Only a–z, 0–9, . and _ are allowed (must start with a letter or number).'
+        };
+      }
+      return { valid: true, value, error: '' };
+    }
+
+    usernameInput.addEventListener('input', () => {
+      const cleaned = usernameInput.value.toLowerCase();
+      if (usernameInput.value !== cleaned) {
+        usernameInput.value = cleaned;
+      }
+      if (!cleaned) {
+        usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
+        usernameHint.classList.remove('invalid');
+        return;
+      }
+      const check = validateUsername(cleaned);
+      if (!check.valid) {
+        usernameHint.textContent = check.error;
+        usernameHint.classList.add('invalid');
+      } else {
+        usernameHint.textContent = 'Looks good!';
+        usernameHint.classList.remove('invalid');
+      }
+    });
+
+    function setMode(login) {
+      isLoginMode = login;
+      clearMessage(messageEl);
+
+      if (isLoginMode) {
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+        usernameGroup.classList.add('hidden');
+        usernameInput.required = false;
+        formTitle.textContent = 'Welcome back';
+        formSubtitle.textContent = "Log in to see what's happening on plaido.";
+        submitBtn.textContent = 'Log in';
+      } else {
+        tabSignup.classList.add('active');
+        tabLogin.classList.remove('active');
+        usernameGroup.classList.remove('hidden');
+        usernameInput.required = true;
+        formTitle.textContent = 'Join plaidoo';
+        formSubtitle.textContent = 'Pick a username and create your account.';
+        submitBtn.textContent = 'Create account';
+      }
+    }
+
+    tabLogin.addEventListener('click', () => setMode(true));
+    tabSignup.addEventListener('click', () => setMode(false));
+
+    togglePwBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePwBtn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessage(messageEl);
+      submitBtn.disabled = true;
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = 'Just a sec...';
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (isLoginMode) {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) {
+          showMessage(messageEl, error.message, 'error');
+        }
+      } else {
+        const check = validateUsername(usernameInput.value.trim());
+        if (!check.valid) {
+          showMessage(messageEl, check.error, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          return;
+        }
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              username: check.value,
+            },
+          },
+        });
+
+        if (error) {
+          showMessage(messageEl, error.message, 'error');
+        } else if (data.user && !data.session) {
+          showMessage(messageEl, 'Check your email to verify your plaido account!', 'success');
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    });
+
+    // Avatar Editor Controls
+    openAvatarBtn.addEventListener('click', () => {
+      clearMessage(socialMessageEl);
+      avatarEditorEl.classList.toggle('hidden');
+    });
+
+    closeAvatarBtn.addEventListener('click', () => {
+      clearMessage(socialMessageEl);
+      avatarEditorEl.classList.add('hidden');
+    });
+
+    chooseAvatarBtn.addEventListener('click', () => {
+      avatarFileInput.click();
+    });
+
+    avatarFileInput.addEventListener('change', async () => {
+      const file = avatarFileInput.files?.[0];
+      if (!file || !currentUser) return;
+
+      clearMessage(socialMessageEl);
+
+      const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(file.type)) {
+        showMessage(socialMessageEl, 'Please choose a PNG, JPG, WEBP, or GIF image.', 'error');
+        avatarFileInput.value = '';
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        showMessage(socialMessageEl, 'Image must be 2 MB or smaller.', 'error');
+        avatarFileInput.value = '';
+        return;
+      }
+
+      chooseAvatarBtn.disabled = true;
+      removeAvatarBtn.disabled = true;
+      chooseAvatarBtn.textContent = 'Uploading...';
+
+      const extMap = {
+        'image/png': 'png',
+        'image/jpeg': 'jpg',
+        'image/webp': 'webp',
+        'image/gif': 'gif'
+      };
+      const ext = extMap[file.type] || 'png';
+      const filePath = `${currentUser.id}/avatar.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true, contentType: file.type });
+
+      if (uploadError) {
+        showMessage(socialMessageEl, uploadError.message, 'error');
+        chooseAvatarBtn.disabled = false;
+        removeAvatarBtn.disabled = false;
+        chooseAvatarBtn.textContent = 'Choose photo';
+        avatarFileInput.value = '';
+        return;
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const cacheBustedUrl = `${publicUrlData.publicUrl}?t=${Date.now()}`;
+
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ avatar_url: cacheBustedUrl })
+        .eq('id', currentUser.id);
+
+      if (updateError) {
+        showMessage(socialMessageEl, updateError.message, 'error');
+      } else {
+        const currentHandle = userHandleEl.textContent.replace(/^@/, '');
+        renderAvatar(cacheBustedUrl, currentHandle);
+        renderSidebarAccount(cacheBustedUrl, currentHandle);
+        showMessage(socialMessageEl, 'Profile picture updated!', 'success');
+      }
+
+      chooseAvatarBtn.disabled = false;
+      removeAvatarBtn.disabled = false;
+      chooseAvatarBtn.textContent = 'Choose photo';
+      avatarFileInput.value = '';
+    });
+
+    removeAvatarBtn.addEventListener('click', async () => {
+      if (!currentUser) return;
+      clearMessage(socialMessageEl);
+      removeAvatarBtn.disabled = true;
+      chooseAvatarBtn.disabled = true;
+
+      const pathsToRemove = ['png', 'jpg', 'webp', 'gif'].map(
+        (ext) => `${currentUser.id}/avatar.${ext}`
+      );
+      await supabaseClient.storage.from('avatars').remove(pathsToRemove);
+
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ avatar_url: null })
+        .eq('id', currentUser.id);
+
+      if (updateError) {
+        showMessage(socialMessageEl, updateError.message, 'error');
+      } else {
+        const currentHandle = userHandleEl.textContent.replace(/^@/, '');
+        renderAvatar(null, currentHandle);
+        renderSidebarAccount(null, currentHandle);
+        showMessage(socialMessageEl, 'Profile picture removed.', 'success');
+      }
+
+      removeAvatarBtn.disabled = false;
+      chooseAvatarBtn.disabled = false;
+    });
+
+    // Search by @username
+    searchInput.addEventListener('input', () => {
+      const cleaned = searchInput.value.toLowerCase().replace(/^@+/, '');
+      if (searchInput.value !== cleaned) {
+        searchInput.value = cleaned;
+      }
+    });
+
+    searchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await runSearch(searchInput.value.trim());
+    });
+
+    async function runSearch(query) {
+      lastSearchQuery = query;
+      clearMessage(socialMessageEl);
+
+      const cleaned = query.toLowerCase().replace(/^@+/, '');
+      if (!cleaned) {
+        searchCountEl.textContent = '0 results';
+        searchResultsEl.innerHTML = '<div class="empty-state">Type a @username and hit Search to find people on plaido.</div>';
+        return;
+      }
+
+      searchBtn.disabled = true;
+      searchBtn.textContent = '...';
+
+      const { data, error } = await supabaseClient.rpc('search_plaido_users', {
+        search_query: cleaned
+      });
+
+      searchBtn.disabled = false;
+      searchBtn.textContent = 'Search';
+
+      if (error) {
+        showMessage(socialMessageEl, error.message, 'error');
+        return;
+      }
+
+      const users = Array.isArray(data) ? data : [];
+      searchCountEl.textContent = `${users.length} ${users.length === 1 ? 'result' : 'results'}`;
+
+      if (users.length === 0) {
+        searchResultsEl.innerHTML = `<div class="empty-state">No users found matching @${escapeHtml(cleaned)}.</div>`;
+        return;
+      }
+
+      searchResultsEl.innerHTML = users.map((u) => {
+        let actionButtons = '';
+        if (u.relation_status === 'friends') {
+          actionButtons = `
+            <span class="count-pill">Friends</span>
+            <button type="button" class="btn-small danger" data-action="unfriend" data-id="${escapeHtml(u.id)}">Remove</button>
+          `;
+        } else if (u.relation_status === 'pending_outgoing') {
+          actionButtons = `
+            <button type="button" class="btn-small" data-action="cancel" data-id="${escapeHtml(u.id)}">Pending (Cancel)</button>
+          `;
+        } else if (u.relation_status === 'pending_incoming') {
+          actionButtons = `
+            <button type="button" class="btn-small accent" data-action="accept" data-id="${escapeHtml(u.id)}">Accept</button>
+            <button type="button" class="btn-small danger" data-action="decline" data-id="${escapeHtml(u.id)}">Decline</button>
+          `;
+        } else {
+          actionButtons = `
+            <button type="button" class="btn-small accent" data-action="add" data-id="${escapeHtml(u.id)}">Add Friend</button>
+          `;
+        }
+
+        return `
+          <div class="user-row">
+            <div class="user-row-left">
+              ${createMiniAvatarHtml(u.username, u.avatar_url)}
+              <div class="user-row-info">
+                <div class="user-row-handle">@${escapeHtml(u.username)}</div>
+                <div class="user-row-sub">User #${escapeHtml(u.user_number)}</div>
+              </div>
+            </div>
+            <div class="user-row-actions">
+              ${actionButtons}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleSocialAction(action, targetId) {
+      if (!currentUser || !targetId) return;
+      clearMessage(socialMessageEl);
+
+      try {
+        if (action === 'add') {
+          const { data: statusResult, error } = await supabaseClient.rpc('send_friend_request', {
+            target_user_id: targetId
+          });
+          if (error) throw error;
+          showMessage(
+            socialMessageEl,
+            statusResult === 'friends' ? 'You are now friends!' : 'Friend request sent!',
+            'success'
+          );
+        } else if (action === 'accept') {
+          const { error } = await supabaseClient.rpc('accept_friend_request', {
+            requester_uuid: targetId
+          });
+          if (error) throw error;
+          showMessage(socialMessageEl, 'Friend request accepted!', 'success');
+        } else if (action === 'decline' || action === 'cancel' || action === 'unfriend') {
+          const { error } = await supabaseClient.rpc('remove_friendship', {
+            other_user_id: targetId
+          });
+          if (error) throw error;
+          showMessage(
+            socialMessageEl,
+            action === 'unfriend' ? 'Friend removed.' : 'Request updated.',
+            'success'
+          );
+        }
+
+        await loadSocialNetwork();
+        if (lastSearchQuery) {
+          await runSearch(lastSearchQuery);
+        }
+      } catch (err) {
+        showMessage(socialMessageEl, err.message || 'Could not update friend status.', 'error');
+      }
+    }
+
+    searchResultsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      handleSocialAction(btn.dataset.action, btn.dataset.id);
+    });
+
+    requestsListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      handleSocialAction(btn.dataset.action, btn.dataset.id);
+    });
+
+    friendsListEl.addEventListener('click', (e) => {
+      const profileButton = e.target.closest('button[data-view-profile]');
+      if (profileButton) {
+        const friend = friendProfiles.get(String(profileButton.dataset.viewProfile));
+        if (friend) openFriendProfile(friend);
+        return;
+      }
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      handleSocialAction(btn.dataset.action, btn.dataset.id);
+    });
+
+    async function loadSocialNetwork() {
+      const { data, error } = await supabaseClient.rpc('get_my_social_network');
+      if (error || !data) return;
+
+      const incoming = Array.isArray(data.incoming) ? data.incoming : [];
+      const outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
+      const friends = Array.isArray(data.friends) ? data.friends : [];
+      friendProfiles.clear();
+      friends.forEach((friend) => friendProfiles.set(String(friend.id), friend));
+
+      requestsCountEl.textContent = String(incoming.length);
+      friendsCountEl.textContent = String(friends.length);
+
+      if (incoming.length === 0 && outgoing.length === 0) {
+        requestsListEl.innerHTML = '<div class="empty-state">No pending requests right now.</div>';
+      } else {
+        const incomingHtml = incoming.map((u) => `
+          <div class="user-row">
+            <div class="user-row-left">
+              ${createMiniAvatarHtml(u.username, u.avatar_url)}
+              <div class="user-row-info">
+                <div class="user-row-handle">@${escapeHtml(u.username)}</div>
+                <div class="user-row-sub">Wants to be friends · #${escapeHtml(u.user_number)}</div>
+              </div>
+            </div>
+            <div class="user-row-actions">
+              <button type="button" class="btn-small accent" data-action="accept" data-id="${escapeHtml(u.id)}">Accept</button>
+              <button type="button" class="btn-small danger" data-action="decline" data-id="${escapeHtml(u.id)}">Decline</button>
+            </div>
+          </div>
+        `).join('');
+
+        const outgoingHtml = outgoing.map((u) => `
+          <div class="user-row">
+            <div class="user-row-left">
+              ${createMiniAvatarHtml(u.username, u.avatar_url)}
+              <div class="user-row-info">
+                <div class="user-row-handle">@${escapeHtml(u.username)}</div>
+                <div class="user-row-sub">Sent request · #${escapeHtml(u.user_number)}</div>
+              </div>
+            </div>
+            <div class="user-row-actions">
+              <button type="button" class="btn-small" data-action="cancel" data-id="${escapeHtml(u.id)}">Cancel</button>
+            </div>
+          </div>
+        `).join('');
+
+        requestsListEl.innerHTML = incomingHtml + outgoingHtml;
+      }
+
+      if (friends.length === 0) {
+        friendsListEl.innerHTML = '<div class="empty-state">No friends added yet. Search an @username above to connect!</div>';
+      } else {
+        friendsListEl.innerHTML = friends.map((u) => `
+          <div class="user-row">
+            <div class="user-row-left">
+              ${createMiniAvatarHtml(u.username, u.avatar_url)}
+              <div class="user-row-info">
+                <div class="user-row-handle"><button type="button" class="user-row-handle-button" data-view-profile="${escapeHtml(u.id)}">@${escapeHtml(u.username)}</button></div>
+                <div class="user-row-sub">Friend · User #${escapeHtml(u.user_number)}</div>
+              </div>
+            </div>
+            <div class="user-row-actions">
+              <button type="button" class="btn-small danger" data-action="unfriend" data-id="${escapeHtml(u.id)}">Remove</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    logoutBtn.addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+    });
+
+    async function loadUserProfile(user) {
+      const email = user.email || 'member@plaido';
+      const fallbackHandle = user.user_metadata?.username || email.split('@')[0];
+
+      userEmailEl.textContent = email;
+      userHandleEl.textContent = `@${fallbackHandle}`;
+      userNumBadgeEl.textContent = '#—';
+      userIdEl.textContent = 'User ID: assigning...';
+      renderAvatar(null, fallbackHandle);
+      renderSidebarAccount(null, fallbackHandle);
+      showPage('profile');
+
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const { data, error } = await supabaseClient.rpc('get_my_profile');
+        const row = Array.isArray(data) ? data[0] : data;
+
+        if (!error && row) {
+          const handle = row.username || fallbackHandle;
+          userHandleEl.textContent = `@${handle}`;
+          userNumBadgeEl.textContent = `#${row.user_number}`;
+          userIdEl.textContent = `User ID: ${row.user_number}`;
+          renderAvatar(row.avatar_url, handle);
+          renderSidebarAccount(row.avatar_url, handle);
+          await loadSocialNetwork();
+          return;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+
+      userIdEl.textContent = 'User ID: unavailable';
+      await loadSocialNetwork();
+    }
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (session && session.user) {
+        currentUser = session.user;
+        authView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        loadUserProfile(session.user);
+      } else {
+        currentUser = null;
+        lastSearchQuery = '';
+        authView.classList.remove('hidden');
+        dashboardView.classList.add('hidden');
+        avatarEditorEl.classList.add('hidden');
+        clearMessage(socialMessageEl);
+        searchInput.value = '';
+        searchCountEl.textContent = '0 results';
+        searchResultsEl.innerHTML = '<div class="empty-state">Type a @username and hit Search to find people on plaido.</div>';
+        authForm.reset();
+        usernameHint.textContent = '3–20 chars · a–z, 0–9, . and _ only · cannot start with - or _';
+        usernameHint.classList.remove('invalid');
+        passwordInput.type = 'password';
+        togglePwBtn.textContent = 'Show';
+      }
+    });
+
+    function showMessage(el, text, type) {
+      el.textContent = text;
+      el.className = type === 'error' ? 'msg-error' : 'msg-success';
+    }
+
+    function clearMessage(el) {
+      el.textContent = '';
+      el.className = '';
+    }
+  </script>
+</body>
+</html>
