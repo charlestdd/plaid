@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
 
@@ -145,24 +144,22 @@
         <section id="page-friends" class="page-view hidden">
           <div class="page-heading"><div><p class="eyebrow">YOUR CIRCLE</p><h1>Friends</h1><p class="page-subtitle">Find people and manage your connections.</p></div></div>
           <div class="friends-layout">
-            <div>
-              <section class="panel">
-                <div class="panel-header"><h2 class="panel-title">Find friends by @username</h2><span id="search-count" class="count-pill">0 results</span></div>
-                <form id="search-form" class="search-row">
-                  <div class="input-wrap" style="flex:1;"><span class="prefix-symbol">@</span><input type="text" id="search-input" class="has-prefix" placeholder="search username..." maxlength="20" /></div>
-                  <button type="submit" id="search-btn" class="btn-small accent">Search</button>
-                </form>
-                <div id="search-results" class="user-list"><div class="empty-state">Type a @username and hit Search to find people on plaido.</div></div>
-                <div id="social-message" role="alert"></div>
-              </section>
-              <section class="panel">
-                <div class="panel-header"><h2 class="panel-title">Friend requests</h2><span id="requests-count" class="count-pill">0</span></div>
-                <div id="requests-list" class="user-list"><div class="empty-state">No pending requests right now.</div></div>
-              </section>
-            </div>
-            <section class="panel">
+            <section class="panel friends-panel search-panel">
+              <div class="panel-header"><h2 class="panel-title">Find friends</h2><span id="search-count" class="count-pill">0 results</span></div>
+              <form id="search-form" class="search-row">
+                <div class="input-wrap" style="flex:1;"><span class="prefix-symbol">@</span><input type="text" id="search-input" class="has-prefix" placeholder="Search username..." maxlength="20" /></div>
+                <button type="submit" id="search-btn" class="btn-small accent">Search</button>
+              </form>
+              <div id="search-results" class="user-list"><div class="empty-state">Search for a username to find people on plaido.</div></div>
+              <div id="social-message" role="alert"></div>
+            </section>
+            <section class="panel friends-panel requests-panel">
+              <div class="panel-header"><h2 class="panel-title">Friend requests</h2><span id="requests-count" class="count-pill">0</span></div>
+              <div id="requests-list" class="user-list"><div class="empty-state">No pending requests right now.</div></div>
+            </section>
+            <section class="panel friends-panel connected-panel">
               <div class="panel-header"><h2 class="panel-title">Friends</h2><span id="friends-count" class="count-pill">0</span></div>
-              <div id="friends-list" class="user-list"><div class="empty-state">No friends added yet. Search an @username above to connect!</div></div>
+              <div id="friends-list" class="user-list"><div class="empty-state">No friends added yet. Search above to connect.</div></div>
             </section>
           </div>
         </section>
@@ -183,23 +180,51 @@
   </div>
 
   <style>
-    .workspace{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 76px);max-width:1440px;margin:0 auto}
-    .app-sidebar{position:sticky;top:76px;height:calc(100vh - 76px);padding:28px 16px 18px;border-right:1px solid var(--border,#e8eaf0);display:flex;flex-direction:column;background:var(--surface,#fff)}
-    .sidebar-label,.eyebrow{font-size:10px;letter-spacing:.14em;font-weight:800;color:#9299a8;margin:0 0 14px 10px}
-    .sidebar-link{width:100%;display:flex;align-items:center;gap:13px;border:0;background:transparent;color:#687083;padding:12px 13px;border-radius:11px;text-align:left;font:600 14px Inter,sans-serif;cursor:pointer;margin:2px 0;transition:.18s}
-    .sidebar-link:hover{background:#f4f5f9;color:#252a37}.sidebar-link.active{background:#f0edff;color:#6749d7}
-    .sidebar-icon{width:20px;text-align:center;font-size:18px}.sidebar-divider{height:1px;background:#eceef3;margin:17px 8px}
-    .sidebar-account{margin-top:auto;border-top:1px solid #eceef3;padding:17px 5px 0;display:flex;align-items:center;gap:10px;min-width:0}
-    .sidebar-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ece8ff;color:#6749d7;font-weight:800;object-fit:cover;flex:none}
-    .sidebar-account-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.sidebar-account-copy strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}.sidebar-account-copy span{font-size:11px;color:#9299a8}
-    .page-content{padding:34px clamp(18px,4vw,54px) 60px;min-width:0;max-width:1200px;width:100%;margin:0 auto}
-    .page-view{animation:page-in .2s ease}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px}.page-heading .eyebrow{margin:0 0 8px}.page-heading h1{font-size:29px;letter-spacing:-.04em;margin:0}.page-subtitle{color:#858b99;font-size:13px;margin:7px 0 0}
-    .friends-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:20px;align-items:start}.friends-layout>.panel{min-width:0}
-    .page-placeholder{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}.page-placeholder h2{font-size:17px;margin:14px 0 5px}.page-placeholder p{color:#9299a8;font-size:13px;margin:0}.placeholder-mark{width:52px;height:52px;border-radius:16px;background:#f0edff;color:#6749d7;display:grid;place-items:center;font-size:25px}
-    .profile-page-panel{max-width:760px}.friend-profile-panel{max-width:760px}.friend-profile-banner{display:flex;align-items:center;gap:22px;padding:28px}.friend-profile-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#ece8ff;color:#6749d7;font-size:36px;font-weight:800;flex:none}.friend-profile-meta h2{font-size:24px;margin:0 0 10px}.friend-profile-caption{font-size:13px;color:#9299a8;margin:12px 0 0}.back-link{border:0;background:transparent;color:#6749d7;font:600 13px Inter,sans-serif;cursor:pointer;padding:0;margin:0 0 24px}.user-row-handle-button{border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}.user-row-handle-button:hover{color:#6749d7;text-decoration:underline}
-    @keyframes page-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
-    @media(max-width:900px){.workspace{grid-template-columns:190px minmax(0,1fr)}.friends-layout{grid-template-columns:1fr}}
-    @media(max-width:640px){.workspace{display:block}.app-sidebar{position:sticky;z-index:5;top:0;height:auto;padding:9px 10px;border-right:0;border-bottom:1px solid #eceef3;display:flex;flex-direction:row;gap:4px;overflow-x:auto}.sidebar-label,.sidebar-divider,.sidebar-account{display:none}.sidebar-link{justify-content:center;white-space:nowrap;padding:10px 12px;font-size:12px}.sidebar-icon{display:none}.page-content{padding:25px 14px 40px}.page-heading h1{font-size:25px}.friend-profile-banner{padding:20px;gap:15px}.friend-profile-avatar{width:78px;height:78px}}
+
+    :root{--ink:#202332;--muted:#858b9a;--line:#e8eaf0;--surface:#fff;--canvas:#f6f7fb;--accent:#684de0;--accent-soft:#f0edff;--danger:#c94d62;--shadow:0 14px 40px rgba(27,31,48,.07)}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--canvas)}
+    body{min-height:100dvh}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .app-shell{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    .topbar{height:68px;min-height:68px;padding:0 clamp(16px,3vw,34px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);z-index:10}
+    .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:25px;height:25px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;transform:rotate(-8deg)}.brand-mark span{background:var(--accent);border-radius:3px}.brand-mark span:nth-child(2),.brand-mark span:nth-child(3){opacity:.62}.brand-name{font-size:19px;font-weight:800;letter-spacing:-.06em}.brand-tag{font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:4px 7px;border-radius:6px}
+    .topbar-right{display:flex;align-items:center;gap:15px}.status-badge{display:inline-flex;align-items:center;gap:7px;color:#6d7483;font-size:11px;font-weight:600}.status-dot{width:7px;height:7px;border-radius:50%;background:#39b980;display:inline-block}
+    .btn-outline,.btn-primary,.btn-small{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:650;transition:.15s}.btn-outline{padding:8px 13px;font-size:12px}.btn-outline:hover,.btn-small:hover{border-color:#c9c2ef;background:#faf9ff}.btn-primary{width:100%;padding:12px;background:var(--accent);color:white;border-color:var(--accent);font-size:13px}.btn-primary:hover{filter:brightness(.96)}button:disabled{opacity:.55;cursor:wait}
+    .workspace{display:grid;grid-template-columns:224px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+    .app-sidebar{min-height:0;padding:24px 15px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:#fff;overflow:hidden}
+    .sidebar-label,.eyebrow{font-size:10px;letter-spacing:.14em;font-weight:800;color:#9aa0ad;margin:0 0 13px 10px}
+    .sidebar-link{width:100%;display:flex;align-items:center;gap:13px;border:0;background:transparent;color:#687083;padding:12px 13px;border-radius:10px;text-align:left;font-size:13px;font-weight:650;margin:2px 0;transition:.15s}
+    .sidebar-link:hover{background:#f6f5fb;color:var(--ink)}.sidebar-link.active{background:var(--accent-soft);color:var(--accent)}
+    .sidebar-icon{width:20px;text-align:center;font-size:17px}.sidebar-divider{height:1px;background:var(--line);margin:15px 8px}
+    .sidebar-account{margin-top:auto;border-top:1px solid var(--line);padding:15px 5px 0;display:flex;align-items:center;gap:10px;min-width:0}
+    .sidebar-avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;object-fit:cover;flex:none}
+    .sidebar-account-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.sidebar-account-copy strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sidebar-account-copy span{font-size:10px;color:var(--muted)}
+    .page-content{padding:clamp(18px,2.5vw,32px) clamp(16px,3vw,40px);min-width:0;min-height:0;width:100%;max-width:1500px;margin:0 auto;overflow:hidden;display:flex;flex-direction:column}
+    .page-view{min-height:0;height:100%;display:flex;flex-direction:column;animation:page-in .16s ease}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;flex:none;margin-bottom:18px}.page-heading .eyebrow{margin:0 0 7px}.page-heading h1{font-size:clamp(23px,2vw,29px);letter-spacing:-.045em;margin:0}.page-subtitle{color:var(--muted);font-size:12px;margin:6px 0 0}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:17px;min-width:0;min-height:0}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel-title{font-size:13px;font-weight:750;margin:0;letter-spacing:-.015em}
+    .count-pill,.user-num-badge{font-size:10px;font-weight:700;color:#7060bd;background:var(--accent-soft);border-radius:20px;padding:5px 8px;white-space:nowrap}
+    .friends-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,.95fr);gap:14px;flex:1;min-height:0}
+    .friends-panel{display:flex;flex-direction:column;overflow:hidden}
+    .search-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex:none}.input-wrap{position:relative;display:flex;align-items:center;min-width:0}.input-wrap input{width:100%;min-width:0;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:#fbfbfd;color:var(--ink);outline:none;font-size:12px}.input-wrap input:focus{border-color:#aa9be9;box-shadow:0 0 0 3px rgba(104,77,224,.09)}.input-wrap input.has-prefix{padding-left:29px}.prefix-symbol{position:absolute;left:11px;color:#9992b7;font-size:13px;z-index:1}.btn-small{padding:8px 10px;font-size:10px;white-space:nowrap}.btn-small.accent{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-small.danger{color:var(--danger);border-color:#f0d8dd;background:#fff}
+    .user-list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1}.user-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 2px;border-bottom:1px solid #f0f1f5;min-width:0}.user-row:last-child{border-bottom:0}.user-row-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.mini-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#eeeaff;color:var(--accent);font-weight:800;font-size:12px;flex:none}.user-row-info{min-width:0}.user-row-handle{font-size:11px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.user-row-sub{font-size:9px;color:var(--muted);margin-top:3px}.user-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;flex:none}.user-row-handle-button{border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:750;cursor:pointer;text-align:left}.user-row-handle-button:hover{color:var(--accent);text-decoration:underline}
+    .empty-state{padding:18px 8px;text-align:center;color:#9aa0ad;font-size:11px;line-height:1.5}
+    #social-message{flex:none;font-size:11px;margin-top:8px}#social-message:empty{display:none}.msg-error{color:#c94d62}.msg-success{color:#26865e}
+    .profile-page-panel,.friend-profile-panel{max-width:760px;width:100%;overflow:auto}.profile-banner{display:flex;align-items:center;gap:20px;padding:24px}.avatar-box{position:relative;width:92px;height:92px;flex:none}.avatar{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:30px;font-weight:800;object-fit:cover}.avatar-edit-btn{position:absolute;bottom:-3px;right:-8px;border:2px solid white;border-radius:20px;padding:5px 9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700}.profile-meta{min-width:0}.handle-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.profile-handle{font-size:22px;font-weight:800;letter-spacing:-.04em}.profile-email{font-size:12px;color:var(--muted);margin:7px 0 10px;overflow-wrap:anywhere}.avatar-editor{border-top:1px solid var(--line);padding:16px 22px}.avatar-editor-title{font-size:12px;font-weight:750}.avatar-editor-sub{font-size:10px;color:var(--muted);margin:5px 0 12px}.avatar-actions{display:flex;gap:8px;flex-wrap:wrap}.future-slot{border-top:1px solid var(--line);padding:15px 22px}.future-slot p{font-size:11px;color:var(--muted);margin:0 0 10px}.id-chip{font-size:10px;color:#7f8492;background:#f5f6f9;border-radius:7px;padding:7px 9px;display:inline-block}
+    .page-placeholder{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}.page-placeholder h2{font-size:16px;margin:13px 0 5px}.page-placeholder p{color:var(--muted);font-size:12px;margin:0}.placeholder-mark{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:24px}
+    .friend-profile-banner{display:flex;align-items:center;gap:20px;padding:25px}.friend-profile-avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:32px;font-weight:800;flex:none}.friend-profile-meta h2{font-size:22px;margin:0 0 9px}.friend-profile-caption{font-size:12px;color:var(--muted);margin:10px 0 0}.back-link{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:0;margin:0 0 16px;align-self:flex-start}
+    #auth-view.card{width:min(420px,calc(100vw - 32px));margin:auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#f3f4f8;border-radius:10px;padding:4px;margin:23px 0}.mode-tab{border:0;border-radius:8px;padding:9px;background:transparent;color:#747b89;font-size:12px;font-weight:700}.mode-tab.active{background:#fff;color:var(--accent);box-shadow:0 1px 5px rgba(20,20,40,.08)}
+    #form-title{font-size:23px;letter-spacing:-.04em;margin:0 0 7px}#form-subtitle{font-size:12px;color:var(--muted);margin:0 0 20px}.form-group{margin:14px 0}.form-group label{display:block;font-size:11px;font-weight:700;margin-bottom:7px}.form-group .input-wrap input{height:43px}.toggle-pw{position:absolute;right:10px;border:0;background:transparent;color:var(--accent);font-size:10px;font-weight:700}.field-hint{font-size:10px;color:var(--muted);margin-top:6px}.field-hint.invalid{color:var(--danger)}#message{font-size:11px;margin-top:12px}#message:empty{display:none}
+    @keyframes page-in{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+    @media(max-width:1100px){.workspace{grid-template-columns:190px minmax(0,1fr)}.friends-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.search-panel{grid-column:1;grid-row:1 / span 2}.requests-panel{grid-column:2;grid-row:1}.connected-panel{grid-column:2;grid-row:2}.page-content{padding:18px}}
+    @media(max-width:700px){.topbar{height:56px;min-height:56px;padding:0 13px}.brand-name{font-size:17px}.topbar-right{gap:8px}.topbar-right .status-badge{display:none}.btn-outline{padding:7px 10px}.workspace{display:flex;flex-direction:column}.app-sidebar{order:0;flex:none;height:54px;min-height:54px;padding:5px 8px;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-direction:row;gap:4px;overflow-x:auto}.sidebar-label,.sidebar-divider,.sidebar-account{display:none}.sidebar-link{justify-content:center;white-space:nowrap;padding:8px 12px;font-size:11px;gap:5px;flex:1}.sidebar-icon{font-size:14px;width:auto}.page-content{flex:1;padding:14px 11px;min-height:0}.page-heading{margin-bottom:12px}.page-heading h1{font-size:23px}.page-subtitle{font-size:10px}.friends-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}.search-panel,.requests-panel,.connected-panel{grid-column:1;grid-row:auto}.friends-panel{padding:10px;border-radius:12px}.panel-header{margin-bottom:8px}.search-row{margin-bottom:7px}.input-wrap input{height:34px}.user-row{padding:6px 1px}.mini-avatar{width:28px;height:28px}.user-row-actions .btn-small{padding:6px 7px;font-size:9px}.profile-banner,.friend-profile-banner{padding:17px;gap:14px}.avatar-box,.avatar,.friend-profile-avatar{width:70px;height:70px}.profile-handle,.friend-profile-meta h2{font-size:18px}.future-slot{padding:12px 17px}.avatar-editor{padding:13px 17px}.page-placeholder{padding:15px}.page-placeholder h2{font-size:14px}.page-placeholder p{font-size:10px}}
+    @media(max-width:380px){.sidebar-link{padding:8px 8px;font-size:10px}.sidebar-icon{display:none}.topbar .brand-tag{display:none}.friends-panel{padding:8px}.user-row-actions{max-width:45%}}
+    @media(max-height:650px) and (min-width:701px){.topbar{height:56px;min-height:56px}.app-sidebar{padding-top:14px}.page-content{padding-top:12px;padding-bottom:12px}.page-heading{margin-bottom:10px}.panel{padding:12px}.profile-banner{padding:15px}}
+
   </style>
   <script>
     // ==========================================
@@ -251,6 +276,7 @@
     const friendProfileNumberEl = document.getElementById('friend-profile-number');
     let currentPage = 'profile';
     const friendProfiles = new Map();
+    let socialSnapshot = { incoming: [], outgoing: [], friends: [] };
 
     // Social DOM
     const searchForm = document.getElementById('search-form');
@@ -616,11 +642,20 @@
       searchBtn.textContent = 'Search';
 
       if (error) {
-        showMessage(socialMessageEl, error.message, 'error');
+        showMessage(socialMessageEl, `Could not search profiles: ${error.message}`, 'error');
         return;
       }
 
-      const users = Array.isArray(data) ? data : [];
+      const friendsById = new Set(socialSnapshot.friends.map((u) => String(u.id)));
+      const incomingById = new Set(socialSnapshot.incoming.map((u) => String(u.id)));
+      const outgoingById = new Set(socialSnapshot.outgoing.map((u) => String(u.id)));
+      const users = (Array.isArray(data) ? data : []).map((u) => ({
+        ...u,
+        relation_status: friendsById.has(String(u.id)) ? 'friends'
+          : incomingById.has(String(u.id)) ? 'pending_incoming'
+          : outgoingById.has(String(u.id)) ? 'pending_outgoing'
+          : 'none'
+      }));
       searchCountEl.textContent = `${users.length} ${users.length === 1 ? 'result' : 'results'}`;
 
       if (users.length === 0) {
@@ -740,6 +775,7 @@
       const incoming = Array.isArray(data.incoming) ? data.incoming : [];
       const outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
       const friends = Array.isArray(data.friends) ? data.friends : [];
+      socialSnapshot = { incoming, outgoing, friends };
       friendProfiles.clear();
       friends.forEach((friend) => friendProfiles.set(String(friend.id), friend));
 
